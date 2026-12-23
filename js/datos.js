@@ -12,11 +12,12 @@ const LOTE = {
   tiktok: '',
   fridaCafe: '',   // página o Instagram de Frida Café
 
-  /* Precio estimado por kilo (MXN) según el volumen mensual:
-     [menos de 20 kg, 20 a 49 kg, 50 a 99 kg, 100 kg o más]
+  /* Precio por kilo (MXN) según los kilos totales al mes.
+     Empieza en `base` y baja `baja` pesos cada `cada` kilos: 1 a 19 kg $370, 20 a 39 kg $360, 40 a 59 kg $350...
+     Desde `aMedida` kilos ya no se muestra precio: se cotiza directo.
      null = "te lo cotizamos" (no se inventa ningún número). */
   precios: {
-    negocio:  [350, 340, 330, 320],
+    negocio:  { base: 370, baja: 10, cada: 20, aMedida: 160 },
     servicio: null,
     origen:   null
   }
@@ -27,10 +28,11 @@ const LINEAS = {
   servicio: { n: 'Servicio', nivel: 2 },
   origen:   { n: 'Origen',   nivel: 3 }
 };
-const REGIONES = ['Chiapas', 'Veracruz', 'Oaxaca', 'Puebla', 'Guerrero', 'Nayarit'];
-const RANGOS = ['1 a 20 kg', '20 a 50 kg', '50 a 100 kg', '100 kg o más'];
-const rango = kg => kg < 20 ? 0 : kg < 50 ? 1 : kg < 100 ? 2 : 3;
-const precioKg = (linea, kgMes) => LOTE.precios[linea] ? LOTE.precios[linea][rango(kgMes)] : null;
+const REGIONES = ['Chiapas', 'Oaxaca', 'Puebla', 'Nayarit'];
+const precioKg = (linea, kgMes) => { const p = LOTE.precios[linea]; return p && kgMes < p.aMedida ? p.base - p.baja * Math.floor(kgMes / p.cada) : null; };
+/* escalones de la calculadora: [1, 20, 40 ... 140] */
+const ESCALA = LOTE.precios.negocio, ESCALONES = Array.from({ length: ESCALA.aMedida / ESCALA.cada }, (_, i) => i * ESCALA.cada || 1);
+const escalon = kg => Math.floor(kg / ESCALA.cada);
 const mx = n => '$' + n.toLocaleString('es-MX');
 const wa = texto => `https://wa.me/${LOTE.whatsapp}?text=${encodeURIComponent(texto)}`;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];

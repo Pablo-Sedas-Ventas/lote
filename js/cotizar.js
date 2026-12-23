@@ -7,6 +7,8 @@ const hoy = new Date(), dd = n => String(n).padStart(2, '0'), vence = new Date(h
 const fecha = d => d.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
 const folio = `LOTE-${String(hoy.getFullYear()).slice(2)}${dd(hoy.getMonth() + 1)}${dd(hoy.getDate())}-${Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, '0')}`;
 $('#hFolio').textContent = folio; $('#hFecha').textContent = fecha(hoy); $('#maquina').checked = P.get('maquina') === '1';
+const eq = maquina(P.get('modelo')), modoM = ok(P.get('modo'), ['Renta', 'Comodato', 'Compra'], 'Renta').toLowerCase(), eqTxt = eq ? `Máquina ${eq.marca} ${eq.n} en ${modoM}` : 'Máquina en renta, comodato o compra';
+if (eq) $('#maqTxt').textContent = `También quiero cotizar: ${eqTxt}`;
 
 const grupo = (id, lista, pon) => { $(id).innerHTML = lista.map(t => `<button type="button" class="chip" aria-pressed="false">${t}</button>`).join(''); $(id).onclick = e => { const b = e.target.closest('button'); if (!b) return; $$('button', $(id)).forEach(x => x.setAttribute('aria-pressed', x === b)); pon(b.textContent); }; };
 grupo('#gTipo', TIPOS_N, v => tipoN = v); grupo('#gMet', METODOS, v => metodo = v);
@@ -15,7 +17,7 @@ const op = (l, v) => l.map(([k, t]) => `<option value="${k}"${k === v ? ' select
 function dibuja() {
   $('#cafes').innerHTML = cafes.map((c, i) => `<div class="cafe" data-i="${i}"><div class="cafe-t"><strong>Café ${cafes.length > 1 ? i + 1 : 'de tu lote'}</strong>${cafes.length > 1 ? `<button type="button" class="quita" aria-label="Quitar café ${i + 1}">Quitar</button>` : ''}</div>
   <div class="campos"><label class="campo">Línea<select data-c="linea">${op(Object.entries(LINEAS).map(([k, l]) => [k, l.n]), c.linea)}</select></label><label class="campo">Región<select data-c="region">${op(REGIONES.map(r => [r, r]), c.region)}</select></label><label class="campo">Presentación<select data-c="pres">${op([['grano', 'Grano'], ['molido', 'Molido']], c.pres)}</select></label><label class="campo">Tostado<select data-c="tostado">${op([['medio', 'Medio'], ['intenso', 'Intenso']], c.tostado)}</select></label></div>
-  <div class="kg-f"><input type="range" min="1" max="150" value="${c.kg}" aria-label="Kilos al mes, café ${i + 1}"><div class="cant"><button type="button" data-d="-1" aria-label="Quitar un kilo">−</button><input type="number" inputmode="numeric" min="1" max="2000" value="${c.kg}" aria-label="Escribe los kilos al mes, café ${i + 1}"><span>kg</span><button type="button" data-d="1" aria-label="Agregar un kilo">+</button></div></div></div>`).join('');
+  <div class="kg-f"><input type="range" min="1" max="160" value="${c.kg}" aria-label="Kilos al mes, café ${i + 1}"><div class="cant"><button type="button" data-d="-1" aria-label="Quitar un kilo">−</button><input type="number" inputmode="numeric" min="1" max="2000" value="${c.kg}" aria-label="Escribe los kilos al mes, café ${i + 1}"><span>kg</span><button type="button" data-d="1" aria-label="Agregar un kilo">+</button></div></div></div>`).join('');
   $('#mas').hidden = cafes.length >= 6; pinta();
 }
 function ponKg(i, v, origen) {
@@ -38,12 +40,12 @@ function cuenta() {
   return { kg, l, total: l.reduce((s, x) => s + (x.sub || 0), 0), faltan: l.filter(x => !x.pu).length };
 }
 function pinta() {
-  const c = cuenta(), f = cafes[0], prox = [20, 50, 100].find(k => k > c.kg);
-  $$('.kg-f [type=range]').forEach(r => r.style.setProperty('--p', (r.value - 1) / 149 * 100 + '%'));
+  const c = cuenta(), f = cafes[0], prox = (Math.floor(c.kg / ESCALA.cada) + 1) * ESCALA.cada;
+  $$('.kg-f [type=range]').forEach(r => r.style.setProperty('--p', (r.value - 1) / 159 * 100 + '%'));
   $('#hSello').innerHTML = sello(TIPOS[`${f.pres}-${f.tostado}`].n, f.region.toUpperCase());
   $('#hLineas').innerHTML = c.l.map(x => `<div class="l-item"><span>${x.n}<small>${x.d}</small><small>${x.kg} kg${x.pu ? ' × ' + mx(x.pu) : ''}</small></span><b>${x.pu ? mx(x.sub) : 'Por cotizar'}</b></div>`).join('') +
     `<div class="h-tot"><span>${c.faltan && c.total ? 'Subtotal' : 'Total estimado'}<br>${c.kg} kg al mes</span>${c.total ? `<b>${mx(c.total)}</b>` : '<b class="txt">Te lo cotizamos<br>a la medida</b>'}</div>` +
-    (c.total && !c.faltan && prox && prox - c.kg <= 15 ? `<p class="ahorro">Te faltan ${prox - c.kg} kg para el siguiente precio por volumen.</p>` : '');
+    (c.total && !c.faltan && prox - c.kg <= 10 ? `<p class="ahorro">${prox < ESCALA.aMedida ? `Con ${prox - c.kg} kg más, tu kilo baja a ${mx(precioKg('negocio', prox))}.` : `Con ${prox - c.kg} kg más te damos un precio especial.`}</p>` : '');
 
   $('#bKg').textContent = `${c.kg} kg al mes`; $('#bTot').textContent = c.total ? mx(c.total) + (c.faltan ? ' +' : '') : 'Ver cotización';
 }
@@ -63,7 +65,7 @@ $('#form').addEventListener('input', e => { if (e.target.classList.contains('mal
 const totalTxt = c => c.total ? `${mx(c.total)} MXN${c.faltan ? ' + líneas por cotizar' : ''}` : 'por cotizar';
 function mensaje() {
   const c = cuenta(); return [`Hola Pablo, armé esta cotización en la página de Lote (${folio}):`, '', ...c.l.map(x => `• ${x.n}, ${x.d}: ${x.kg} kg${x.pu ? ` × ${mx(x.pu)} = ${mx(x.sub)}` : ' (por cotizar)'}`), `Total estimado al mes, IVA por separado: ${totalTxt(c)}`, '',
-    `Negocio: ${val('negocio')}${tipoN ? ` (${tipoN})` : ''}`, metodo && `Preparación: ${metodo}`, `Entrega: ${val('frec').toLowerCase()}`, `Contacto: ${val('nombre')}, ${tel10()}`, val('correo') && `Correo: ${val('correo')}`, `Zona: ${val('ciudad')}, CP ${val('cp')}`, $('#maquina').checked && 'También quiero información de renta o comodato de máquina.', val('notas') && `Notas: ${val('notas')}`].filter(x => x !== false && x !== undefined && (x !== '' || true)).filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
+    `Negocio: ${val('negocio')}${tipoN ? ` (${tipoN})` : ''}`, metodo && `Preparación: ${metodo}`, `Entrega: ${val('frec').toLowerCase()}`, `Contacto: ${val('nombre')}, ${tel10()}`, val('correo') && `Correo: ${val('correo')}`, `Zona: ${val('ciudad')}, CP ${val('cp')}`, $('#maquina').checked && `También quiero cotizar: ${eqTxt}.`, val('notas') && `Notas: ${val('notas')}`].filter(x => x !== false && x !== undefined && (x !== '' || true)).filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
 }
 $('#form').addEventListener('submit', e => { e.preventDefault(); if (valida()) window.open(wa(mensaje()), '_blank', 'noopener'); });
 
@@ -85,7 +87,7 @@ async function hazPDF() {
   // datos
   let y = 64; const x2 = 112; et('Cliente', m, y); et('Operación', x2, y); let a = y + 6, b = y + 6;
   a += t(val('negocio'), m, a, { b: 1, z: 12, w: 84 }) + 1; for (const v of [val('nombre'), `Tel. ${tel10()}`, val('correo'), `${val('ciudad')}, CP ${val('cp')}`]) if (v) a += t(v, m, a, { w: 84 }) + .8;
-  for (const v of [tipoN && `Negocio: ${tipoN}`, metodo && `Preparación: ${metodo}`, `Volumen: ${c.kg} kg al mes`, `Entrega: ${val('frec').toLowerCase()}`, $('#maquina').checked && 'Solicita información de renta o comodato de máquina']) if (v) b += t(v, x2, b, { w: R - x2 }) + .8;
+  for (const v of [tipoN && `Negocio: ${tipoN}`, metodo && `Preparación: ${metodo}`, `Volumen: ${c.kg} kg al mes`, `Entrega: ${val('frec').toLowerCase()}`, $('#maquina').checked && `También solicita: ${eqTxt}`]) if (v) b += t(v, x2, b, { w: R - x2 }) + .8;
   // tabla
   y = Math.max(a, b) + 7; d.setFillColor(...V).rect(m, y, R - m, 9, 'F'); const cx = [m + 3, 132, 162, R - 3], th = { b: 1, z: 9.5, c: C };
   t('Café', cx[0], y + 6, th); t('Kilos al mes', cx[1], y + 6, { ...th, a: 'right' }); t('Precio por kilo', cx[2], y + 6, { ...th, a: 'right' }); t('Importe', cx[3], y + 6, { ...th, a: 'right' }); y += 9;

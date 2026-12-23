@@ -9,8 +9,8 @@
 <link rel="icon" href="assets/icono.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/lote.css?v=3">
-<link rel="stylesheet" href="css/cotizar.css?v=3">
+<link rel="stylesheet" href="css/lote.css?v=5">
+<link rel="stylesheet" href="css/cotizar.css?v=5">
 </head>
 <body class="cot">
 <a class="salta" href="#form">Ir a la cotización</a>
@@ -30,7 +30,7 @@
     <fieldset class="paso"><legend><b>Paso 2</b>Elige tu café</legend>
       <div id="cafes"></div>
       <button type="button" class="btn linea" id="mas">Agregar otro café</button>
-      <label class="check"><input type="checkbox" id="maquina"><span>También quiero información de renta o comodato de máquina</span></label>
+      <label class="check"><input type="checkbox" id="maquina"><span id="maqTxt">También quiero cotizar una máquina (renta, comodato o compra)</span></label><a class="ver-cat" href="catalogo.html">Ver catálogo de máquinas</a>
     </fieldset>
     <fieldset class="paso"><legend><b>Paso 3</b>¿Para quién y a dónde?</legend>
       <div class="campos">
@@ -57,8 +57,8 @@
 <a class="barra" id="barra" href="#hoja"><span id="bKg"></span><b id="bTot"></b></a>
 </main>
 <footer><span>© 2026 Lote, una marca de Frida Café</span><a href="mailto:ventas@comer5h.com">ventas@comer5h.com</a></footer>
-<script src="js/datos.js?v=3"></script><script src="js/bolsa.js?v=3"></script>
+<script src="js/datos.js?v=5"></script><script src="js/maquinas.js?v=5"></script><script src="js/bolsa.js?v=5"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" defer></script>
-<script src="js/cotizar.js?v=3"></script>
+<script src="js/cotizar.js?v=5"></script>
 </body>
 </html>

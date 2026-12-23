@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo de máquinas de café | Lote</title>
+<meta name="description" content="Máquinas de café en renta, comodato o venta: vending, superautomáticas, espresso y molinos. Necta, Saeco, Jura, La Pavoni y Dalla Corte. Lote, una marca de Frida Café.">
+<meta name="theme-color" content="#3b4a2f">
+<link rel="canonical" href="https://pablo-sedas-ventas.github.io/lote/catalogo.html">
+<meta property="og:type" content="website"><meta property="og:locale" content="es_MX">
+<meta property="og:title" content="Catálogo de máquinas de café | Lote">
+<meta property="og:description" content="Vending, superautomáticas, espresso y molinos. En renta, comodato o venta.">
+<meta property="og:url" content="https://pablo-sedas-ventas.github.io/lote/catalogo.html">
+<meta property="og:image" content="https://pablo-sedas-ventas.github.io/lote/assets/compartir.jpg?v=5">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/lote.css?v=5"><link rel="stylesheet" href="css/catalogo.css?v=5">
+</head>
+<body>
+<a class="salta" href="#contenido">Ir al contenido</a>
+<nav class="nav" id="nav" aria-label="Principal">
+  <a class="marca" href="index.html" aria-label="Lote, ir al inicio">LOTE</a>
+  <ul>
+    <li><a href="index.html#decides">Tú decides</a></li>
+    <li><a href="index.html#precio">Precio del café</a></li>
+    <li><a href="catalogo.html" aria-current="page">Catálogo</a></li>
+    <li><a href="index.html#contacto">Contacto</a></li>
+  </ul>
+  <a class="btn claro" href="cotizar.html?maquina=1">Cotizar</a>
+  <button class="menu" id="menu" aria-label="Menú" aria-expanded="false"><i></i><i></i></button>
+</nav>
+<main id="contenido">
+<header class="k-top">
+  <div class="k-tit"><h1>Catálogo de máquinas</h1><p class="lead">Réntalas o cómpralas. Aquí las ves a escala, junto a una barra de 90 cm: toca la que te guste para conocerla.</p></div>
+  <div class="escena" id="escena" tabindex="0" role="group" aria-label="Máquinas a escala"></div>
+</header>
+<div class="k-filtro" id="filtro">
+  <div class="chips" id="tipos" role="group" aria-label="Tipo de máquina"></div>
+  <label class="frente"><span>Frente disponible <output id="frTxt">Sin límite</output></span><input type="range" id="frente" min="15" max="90" step="1" value="90"></label>
+</div>
+<div id="lista"></div>
+<p class="k-nada" id="nada" hidden>Ninguna máquina cabe en ese espacio. <button type="button" class="btn linea" id="limpia">Ver todas</button></p>
+<section class="sec verde k-fin">
+  <h2>¿No sabes cuál te conviene?</h2>
+  <p class="lead">Dinos cuántas tazas sirves al día y cuánto espacio tienes. Te recomendamos el equipo y te cotizamos renta o compra.</p>
+  <div class="acciones"><a class="btn terra-b" data-wa="Hola Pablo, vi el catálogo de máquinas de Lote y quiero que me recomienden una para mi negocio.">Pedir recomendación por WhatsApp</a><a class="btn linea" href="cotizar.html?maquina=1">Cotizar máquina y café</a></div>
+</section>
+</main>
+<dialog class="ficha" id="ficha" aria-labelledby="fNom">
+  <button type="button" class="f-x" id="fCierra" aria-label="Cerrar">×</button>
+  <div class="f-foto" id="fFoto"></div>
+  <div class="f-info" id="fInfo"></div>
+</dialog>
+<footer><span>© 2026 Lote, una marca de Frida Café</span><a href="index.html">Volver a la página principal</a></footer>
+<script src="js/datos.js?v=5"></script><script src="js/maquinas.js?v=5"></script><script src="js/catalogo.js?v=5"></script>
+</body>
+</html>

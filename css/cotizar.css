@@ -36,3 +36,5 @@
 
 .barra{display:none}
 @media(max-width:1020px){.barra{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--verde);color:var(--papel);justify-content:space-between;align-items:center;padding:13px var(--lado) calc(13px + env(safe-area-inset-bottom));text-decoration:none;transition:transform .3s var(--sale)}.barra b{font-size:23px;letter-spacing:-.02em}.barra.fuera{transform:translateY(110%)}}
+
+.ver-cat{display:inline-block;margin:6px 0 0 38px;padding:8px 0;font-weight:700;color:var(--verde);text-underline-offset:4px}
