@@ -3,7 +3,7 @@
 (() => {
   const cv = $('#tolva'), ctx = cv.getContext('2d'), stage = cv.parentElement;
   const selloEl = $('#selloHero'), kgEl = $('#kg'), tierEl = $('#kgTier'), otra = $('#otroLote'), pista = $('#pista'), hero = $('#inicio');
-  const FUENTE = 'Arimo, Arial, sans-serif', DURA = 8, NG = 12, foto = s => { const i = new Image(); i.src = s; return i; }, lista = i => i.complete || new Promise(r => { i.onload = i.onerror = r; }), fotoGranos = foto('assets/granos.webp?v=7'), fotoCanasta = foto('assets/canasta.webp?v=7'), fotoCama = foto('assets/cama.webp?v=7');
+  const FUENTE = 'Arimo, Arial, sans-serif', DURA = 8, NG = 12, foto = s => { const i = new Image(); i.src = s; return i; }, lista = i => i.complete || new Promise(r => { i.onload = i.onerror = r; }), fotoGranos = foto('assets/granos.webp?v=8'), fotoCanasta = foto('assets/canasta.webp?v=8'), fotoCama = foto('assets/cama.webp?v=8');
   let W, H, dpr, fs, x0, base, anchoL, b, M, L, C, cols, cw, total, puestos = 0, vuelan = [], caen = [];
   let estado = 'llena', num = 24, bx, tx, by, tilt = 0, usuario = false, t0 = 0, antes = 0, visible = true, raf = 0, sucio = true, debe = 0;
   let granos = [], canasta, T, I, fundido = 0, bw, bh, lineas = [], techo;

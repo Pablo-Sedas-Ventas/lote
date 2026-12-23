@@ -61,3 +61,16 @@ addEventListener('scroll', agenda, { passive: true }); addEventListener('resize'
 /* las bolsas que comparten barra con las máquinas */
 $('#bolsasF').innerHTML = [['grano-intenso', 'Oaxaca'], ['grano-medio', 'Chiapas'], ['molido-medio', 'Puebla']].map(([tipo, region]) => bolsa({ tipo, region })).join('');
 $$('[data-p]').forEach(s => s.textContent = mx(precioKg('negocio', s.dataset.p === 'alto' ? 1 : ESCALA.tope)));
+
+/* contacto: la frase arma el mensaje de WhatsApp */
+(() => {
+  const neg = $('#mNeg'), que = $('#mQue'), kg = $('#mKg');
+  const pon = () => {
+    const cafe = que.value !== 'maquina', maq = que.value !== 'cafe', k = +kg.value;
+    $('#mKgs').hidden = !cafe;
+    $('#mPrecio').textContent = cafe ? `Con ${k} kg al mes, tu kilo queda en ${mx(precioKg('negocio', k))}.` : 'Tenemos renta, comodato y venta. Te decimos cuál te conviene.';
+    $('#mWa').href = wa(`Hola Pablo, tengo ${neg.value}. Quiero ${que.selectedOptions[0].text}${cafe ? `, unos ${k} kilos al mes` : ''}.`);
+    $('#mCot').href = 'cotizar.html?' + [cafe && `linea=negocio&kg=${k}`, maq && 'maquina=1'].filter(Boolean).join('&');
+  };
+  [neg, que, kg].forEach(s => s.addEventListener('change', pon)); pon();
+})();

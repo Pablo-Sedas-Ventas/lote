@@ -25,6 +25,8 @@
 .k-elige div button{display:flex;align-items:center;gap:12px;border:1.5px solid rgba(59,74,47,.35);background:var(--papel);border-radius:8px;padding:6px 16px 6px 10px;text-align:left;min-height:68px}.k-elige div button:hover{border-color:var(--verde)}
 .k-elige img{height:54px;width:64px;object-fit:contain}.k-elige span{font-size:15px;line-height:1.3}.k-elige b{display:block;font-size:17px;color:var(--verde)}
 .k-todas{margin-left:auto;border:0;background:none;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.k-aparte{margin-top:10px;font-weight:700;color:var(--terra-2)}
+.frente.sin{visibility:hidden}@media(max-width:1020px){.frente.sin{display:none}}
 .justa .r-foto{border-bottom-color:var(--terra)}
 
 @media(min-width:1021px){.k-elige{position:sticky;top:153px;z-index:19}}
@@ -89,3 +91,4 @@
  .f-foto{padding:34px 40px 54px 64px}.f-foto img{max-height:300px}.f-info{overflow:visible;padding-top:28px}.f-x{position:fixed}
  .k-fin .btn{width:100%}
 }
+.k-sec[hidden]+.k-sec{border-top:2px dashed rgba(30,27,23,.3)}

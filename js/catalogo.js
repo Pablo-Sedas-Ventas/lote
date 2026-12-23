@@ -9,20 +9,22 @@ const porHora = x => x.tipo === 'molino' || x.tipo === 'cobro' ? x.dato : x.th ?
 const extra = x => x.tipo === 'espresso' ? x.op : x.th || x.dato.startsWith('Pide') || porHora(x) === x.dato ? '' : x.dato;
 
 /* lista por tipo, todas a escala dentro de su repisa */
-$('#lista').innerHTML = Object.entries(TIPOS_M).map(([k, t]) => `<section class="sec k-sec" id="${k}" data-tipo="${k}"><div class="k-cab"><h2>${t.t}</h2><p class="lead">${t.d}</p></div>
+$('#lista').innerHTML = Object.entries(TIPOS_M).map(([k, t]) => `<section class="sec k-sec" id="${k}" data-tipo="${k}"><div class="k-cab"><h2>${t.t}</h2><div><p class="lead">${t.d}</p>${k === 'vending' ? '<p class="k-aparte" hidden>No entran en tu cálculo de tazas por hora: rinden por carga.</p>' : ''}</div></div>
   <ul class="rep">${MAQUINAS.filter(x => x.tipo === k).map(x => `<li data-id="${x.id}"><button type="button" data-ver="${x.id}"><span class="r-foto" style="--a:${altoDe(x)}">${foto(x, 'loading="lazy"')}</span><span class="r-marca">${x.marca}</span><strong>${x.n}</strong><span class="r-med">${porHora(x)}</span>${extra(x) ? `<span class="r-dato">${extra(x)}</span>` : ''}</button></li>`).join('')}</ul></section>`).join('');
 
 /* filtros: tipo y tazas por hora. El rango sale de los equipos: la que menos hace y la que más */
 const TH = MAQUINAS.filter(x => x.th).map(x => x.th), MIN = Math.min(...TH), MAX = Math.max(...TH);
+// vending y cobro no entran en el cálculo de tazas por hora: siempre se ven
+const APARTE = ['vending', 'cobro'];
 let tipo = '', tazas = MIN, activo = false; const R = $('#tazas'); R.min = MIN; R.max = MAX;
 $('#tipos').innerHTML = [['', 'Todas'], ...Object.entries(TIPOS_M).map(([k, t]) => [k, t.n])].map(([k, n]) => `<button type="button" class="chip" data-t="${k}">${n}</button>`).join('');
 function filtra() {
   const conTh = MAQUINAS.filter(x => x.th >= tazas && (!tipo || x.tipo === tipo)), justo = conTh[0], empate = justo ? conTh.filter(x => x.th === justo.th) : [];
   $$('#tipos .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === tipo));
   // con tazas elegidas se quedan las que alcanzan; los molinos muelen para cualquiera de ellas
-  $$('.k-sec').forEach(s => { let n = 0; $$('li[data-id]', s).forEach(li => { const x = maquina(li.dataset.id), ve = !activo || x.th >= tazas || x.tipo === 'molino' || (tipo && !justo && !x.th); li.hidden = !ve; li.classList.toggle('justa', activo && empate.includes(x)); n += ve; }); s.hidden = (tipo && s.dataset.tipo !== tipo) || !n; });
-  const E = $('#elige'); E.hidden = !activo;
-  if (activo) E.innerHTML = `<p>${empate.length ? `<strong>Para ${tazas} tazas por hora te ${empate.length > 1 ? 'quedan' : 'queda'}:</strong>` : tipo === 'molino' ? '<strong>Todos nuestros molinos alcanzan para ese ritmo.</strong>' : `<strong>${tipo === 'cobro' ? 'Los sistemas de cobro no se miden por tazas.' : tipo === 'vending' ? 'Las vending se miden por tazas por carga, no por hora.' : `Con dato por hora, nuestras superautomáticas llegan a ${Math.max(...MAQUINAS.filter(x => x.tipo === tipo && x.th).map(x => x.th))} tazas. Estas otras te las confirmamos.`}</strong> <a href="${wa(`Hola Pablo, necesito una máquina para ${tazas} tazas por hora.`)}" target="_blank" rel="noopener">Pregúntanos por WhatsApp</a>`}</p>
+  $$('.k-sec').forEach(s => { let n = 0; $$('li[data-id]', s).forEach(li => { const x = maquina(li.dataset.id), ve = !activo || APARTE.includes(x.tipo) || x.th >= tazas || x.tipo === 'molino' || (!!tipo && !justo && !x.th); li.hidden = !ve; li.classList.toggle('justa', activo && empate.includes(x)); n += ve; }); s.hidden = (tipo && s.dataset.tipo !== tipo) || !n; });
+  const aparte = APARTE.includes(tipo), E = $('#elige'); E.hidden = !activo || aparte; $('.frente').classList.toggle('sin', aparte); $$('.k-aparte').forEach(p => { p.hidden = !activo || !!tipo; });
+  if (!E.hidden) E.innerHTML = `<p>${empate.length ? `<strong>Para ${tazas} tazas por hora te ${empate.length > 1 ? 'quedan' : 'queda'}:</strong>` : tipo === 'molino' ? '<strong>Todos nuestros molinos alcanzan para ese ritmo.</strong>' : `<strong>${`Con dato por hora, nuestras superautomáticas llegan a ${Math.max(...MAQUINAS.filter(x => x.tipo === tipo && x.th).map(x => x.th))} tazas. Estas otras te las confirmamos.`}</strong> <a href="${wa(`Hola Pablo, necesito una máquina para ${tazas} tazas por hora.`)}" target="_blank" rel="noopener">Pregúntanos por WhatsApp</a>`}</p>
     <div>${empate.map(x => `<button type="button" data-ver="${x.id}">${foto(x)}<span><b>${x.n}</b>${x.thT || x.th} por hora</span></button>`).join('')}</div><button type="button" class="k-todas">Ver todas</button>`;
   $('#frTxt').textContent = activo ? tazas : `${MIN} a ${MAX}`; R.value = tazas; R.style.setProperty('--p', (tazas - MIN) / (MAX - MIN) * 100 + '%'); R.setAttribute('aria-valuetext', `${tazas} tazas por hora`);
 }

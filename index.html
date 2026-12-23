@@ -11,13 +11,13 @@
 <meta property="og:title" content="Lote. Tu café, a tu medida.">
 <meta property="og:description" content="Café 100% mexicano de mayoreo. Calcula tus kilos y descarga tu cotización.">
 <meta property="og:url" content="https://pablo-sedas-ventas.github.io/lote/">
-<meta property="og:image" content="https://pablo-sedas-ventas.github.io/lote/assets/compartir.jpg?v=7">
+<meta property="og:image" content="https://pablo-sedas-ventas.github.io/lote/assets/compartir.jpg?v=8">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icono.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/canasta.webp?v=7"><link rel="preload" as="image" href="assets/granos.webp?v=7"><link rel="preload" as="image" href="assets/cama.webp?v=7">
-<link rel="stylesheet" href="css/lote.css?v=7">
+<link rel="preload" as="image" href="assets/canasta.webp?v=8"><link rel="preload" as="image" href="assets/granos.webp?v=8"><link rel="preload" as="image" href="assets/cama.webp?v=8">
+<link rel="stylesheet" href="css/lote.css?v=8">
 </head>
 <body>
 <a class="salta" href="#contenido">Ir al contenido</a>
@@ -113,9 +113,9 @@
   <p class="lead">Van de la mano: el café que sirves y la máquina que lo prepara, con el mismo proveedor. Toma uno o los dos.</p>
   <div class="mancuerna">
     <article class="forma"><div class="f-esc bolsas" id="bolsasF" aria-hidden="true"></div>
-      <div class="f-txt"><h3>Café de mayoreo</h3><ul><li>De <span data-p="alto">$370</span> a <span data-p="bajo">$320</span> por kilo, según tu volumen</li><li>Grano o molido, tostado a tu perfil</li><li>Entrega programada</li></ul><div class="acciones"><a class="btn claro" data-cotiza href="cotizar.html">Cotizar café</a><a class="btn linea" href="#precio">Ver precios</a></div></div></article>
+      <div class="f-txt terra f-cafe"><h3>Café de mayoreo</h3><ul><li>De <span data-p="alto">$370</span> a <span data-p="bajo">$320</span> por kilo, según tu volumen</li><li>Grano o molido, tostado a tu perfil</li><li>Entrega programada</li></ul><div class="acciones"><a class="btn claro" data-cotiza href="cotizar.html">Cotizar café</a><a class="btn linea" href="#precio">Ver precios</a></div></div></article>
     <article class="forma"><div class="f-esc" aria-hidden="true"><img src="assets/maquinas/geniale2v.webp" width="455" height="354" alt="" loading="lazy" style="--a:55"><img src="assets/maquinas/anfim.webp" width="198" height="476" alt="" loading="lazy" style="--a:58"><img src="assets/maquinas/kreatouch.webp" width="333" height="582" alt="" loading="lazy" style="--a:75"></div>
-      <div class="f-txt"><h3>Máquinas en renta o venta</h3><ul><li>Espresso, molinos, superautomáticas y vending</li><li>Renta o comodato con soporte, mantenimiento y café</li><li>Sin gran inversión inicial, o cómprala</li></ul><div class="acciones"><a class="btn claro" href="cotizar.html?maquina=1">Cotizar máquina</a><a class="btn linea" href="catalogo.html">Ver catálogo</a></div></div></article>
+      <div class="f-txt f-maq"><h3>Máquinas en renta o venta</h3><ul><li>Espresso, molinos, superautomáticas y vending</li><li>Renta o comodato con soporte, mantenimiento y café</li><li>Sin gran inversión inicial, o cómprala</li></ul><div class="acciones"><a class="btn" href="cotizar.html?maquina=1">Cotizar máquina</a><a class="btn linea" href="catalogo.html">Ver catálogo</a></div></div></article>
   </div>
 </section>
 
@@ -151,18 +151,31 @@
   <p><strong>Lote es una marca de Frida Café</strong>Nuestra marca insignia: café de especialidad orgánico, renta de máquinas y eventos.</p>
 </section>
 
-<section class="sec verde contacto" id="contacto">
-  <div><h2>Pídelo por lote. Hablemos.</h2>
-  <div class="acciones"><a class="btn terra-b" data-wa="Hola Pablo, vi la página de Lote y quiero cotizar café para mi negocio.">Escribir por WhatsApp</a><a class="btn linea" href="cotizar.html">Armar mi cotización</a></div></div>
-  <ul class="datos">
-    <li><b>Ventas</b>Pablo Sedas</li>
-    <li><b>Teléfono y WhatsApp</b><a href="tel:+525564933104">+52 55 6493 3104</a></li>
-    <li><b>Correo</b><a href="mailto:ventas@comer5h.com">ventas@comer5h.com</a></li>
-    <li><b>Sitio</b><a href="https://www.comer5h.com" target="_blank" rel="noopener">www.comer5h.com</a></li>
-  </ul>
+<section class="contacto" id="contacto">
+  <div class="etiqueta">
+    <div class="e-msj">
+      <h2>Pídelo por lote.<br>Hablemos.</h2>
+      <p class="e-ayuda" id="eAyuda">Elige lo tuyo y mándanos el mensaje ya escrito.</p>
+      <p class="e-frase" role="group" aria-describedby="eAyuda">Hola Pablo, tengo <select id="mNeg" aria-label="Tipo de negocio"><option>una cafetería</option><option>un restaurante</option><option>un hotel</option><option>una oficina</option><option>una panadería</option><option>otro negocio</option></select>. Quiero <select id="mQue" aria-label="Qué necesitas"><option value="cafe">café</option><option value="ambos">café y una máquina</option><option value="maquina">solo una máquina</option></select><span id="mKgs">, unos <select id="mKg" aria-label="Kilos al mes"><option>5</option><option>10</option><option selected>20</option><option>40</option><option>60</option><option>80</option><option>100</option></select> kilos al mes</span>.</p>
+      <p class="e-precio" id="mPrecio" aria-live="polite"></p>
+      <div class="acciones"><a class="btn terra-b" id="mWa" target="_blank" rel="noopener">Enviar por WhatsApp</a><a class="btn linea" id="mCot" href="cotizar.html">Armar mi cotización</a></div>
+    </div>
+    <div class="e-talon">
+      <p><strong>Pablo Sedas</strong>Ventas</p>
+      <ul><li><b>Teléfono y WhatsApp</b><a href="tel:+525564933104">55 6493 3104</a></li><li><b>Correo</b><a href="mailto:ventas@comer5h.com">ventas@comer5h.com</a></li><li><b>Sitio</b><a href="https://www.comer5h.com" target="_blank" rel="noopener">www.comer5h.com</a></li></ul>
+    </div>
+  </div>
 </section>
 </main>
-<footer><span>© 2026 Lote, una marca de Frida Café</span><ul><li><a data-red="instagram" target="_blank" rel="noopener">Instagram</a></li><li><a data-red="facebook" target="_blank" rel="noopener">Facebook</a></li><li><a data-red="tiktok" target="_blank" rel="noopener">TikTok</a></li><li><a data-red="fridaCafe" target="_blank" rel="noopener">Frida Café</a></li></ul><span>Hecho en México</span></footer>
-<script src="js/datos.js?v=7"></script><script src="js/bolsa.js?v=7"></script><script src="js/hero.js?v=7"></script><script src="js/inicio.js?v=7"></script>
+<footer class="pie">
+  <div class="pie-g">
+    <div class="pie-m"><a class="pie-l" href="#inicio">LOTE</a><p>Café mexicano de mayoreo y máquinas para tu negocio. Una marca de Frida Café.</p></div>
+    <nav aria-label="Café"><h2>Café</h2><ul><li><a href="#lineas">Líneas</a></li><li><a href="#precio">Precio por kilo</a></li><li><a href="cotizar.html">Cotizar café</a></li></ul></nav>
+    <nav aria-label="Máquinas"><h2>Máquinas</h2><ul><li><a href="catalogo.html">Catálogo</a></li><li><a href="#formas">Renta o venta</a></li><li><a href="cotizar.html?maquina=1">Cotizar máquina</a></li></ul></nav>
+    <div><h2>Contacto</h2><ul><li><a data-wa="Hola Pablo, vi la página de Lote y quiero más información.">WhatsApp 55 6493 3104</a></li><li><a href="mailto:ventas@comer5h.com">ventas@comer5h.com</a></li><li><a href="https://www.comer5h.com" target="_blank" rel="noopener">www.comer5h.com</a></li><li><a data-red="instagram" target="_blank" rel="noopener">Instagram</a></li><li><a data-red="facebook" target="_blank" rel="noopener">Facebook</a></li><li><a data-red="tiktok" target="_blank" rel="noopener">TikTok</a></li><li><a data-red="fridaCafe" target="_blank" rel="noopener">Frida Café</a></li></ul></div>
+  </div>
+  <p class="pie-f"><span>© 2026 Lote, una marca de Frida Café</span><span>Hecho en México</span></p>
+</footer>
+<script src="js/datos.js?v=8"></script><script src="js/bolsa.js?v=8"></script><script src="js/hero.js?v=8"></script><script src="js/inicio.js?v=8"></script>
 </body>
 </html>
