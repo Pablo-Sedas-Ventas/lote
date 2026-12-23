@@ -53,11 +53,11 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.font = `700 100px ${FUENTE}`;
     const em = t => ctx.measureText(t).width / 100, aire = cel ? 104 : Math.min(190, H * .36);
     // en teléfono las letras van en dos renglones (LO / TE) si así salen más grandes
-    const f1 = Math.min((W - (cel ? 40 : 160)) / em('LOTE'), (H - aire) / .73), f2 = Math.min((W - 56) / em('LO'), (H - aire) / 1.55), dos = cel && f2 > f1 * 1.15;
+    const f1 = Math.min((W - (cel ? 40 : 160)) / em('LOTE'), (H - aire) / .73), f2 = Math.min((W - 56) / em('LO'), (H - aire) / 1.55), dos = W < 900 && f2 > f1 * 1.15;
     fs = dos ? f2 : f1; anchoL = fs * em(dos ? 'LO' : 'LOTE'); x0 = (W - anchoL) / 2; base = H - fs * .02;
     lineas = dos ? [{ t: 'LO', x: x0, y: base - fs * .8 }, { t: 'TE', x: x0 + (anchoL - fs * em('TE')) / 2, y: base }] : [{ t: 'LOTE', x: x0, y: base }];
     techo = lineas[0].y - fs * .73;
-    b = Math.max(10, fs * .073); bw = Math.min(168, Math.max(96, fs * .42)); bh = bw * .56; if (dos) { bw = 100; bh = 56; } by = Math.max(bw * .74, techo * .52);
+    b = Math.max(10, fs * .073); bw = Math.min(168, Math.max(96, fs * .42)); bh = bw * .56; if (dos && cel) { bw = 100; bh = 56; } by = Math.max(bw * .74, techo * .52);
     if (bx === undefined) bx = tx = x0 + fs * .1;
     hero.style.setProperty('--ancho', anchoL - fs * .125 + 'px');
     selloEl.style.left = Math.min(W - fs * .5 - 6, x0 + anchoL - fs * .27) + 'px'; selloEl.style.top = (techo - fs * .25 + (dos ? fs * .56 : 0)) + 'px'; selloEl.style.width = fs * .5 + 'px';
