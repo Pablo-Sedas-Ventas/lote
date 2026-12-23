@@ -11,13 +11,13 @@
 <meta property="og:title" content="Lote. Tu café, a tu medida.">
 <meta property="og:description" content="Café 100% mexicano de mayoreo. Calcula tus kilos y descarga tu cotización.">
 <meta property="og:url" content="https://pablo-sedas-ventas.github.io/lote/">
-<meta property="og:image" content="https://pablo-sedas-ventas.github.io/lote/assets/compartir.jpg?v=5">
+<meta property="og:image" content="https://pablo-sedas-ventas.github.io/lote/assets/compartir.jpg?v=7">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icono.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/canasta.webp"><link rel="preload" as="image" href="assets/granos.webp">
-<link rel="stylesheet" href="css/lote.css?v=5">
+<link rel="preload" as="image" href="assets/canasta.webp?v=7"><link rel="preload" as="image" href="assets/granos.webp?v=7"><link rel="preload" as="image" href="assets/cama.webp?v=7">
+<link rel="stylesheet" href="css/lote.css?v=7">
 </head>
 <body>
 <a class="salta" href="#contenido">Ir al contenido</a>
@@ -72,7 +72,7 @@
       <article class="dec"><h3><span>Volumen</span>Lotes a tu medida</h3>
         <p>Chicos o grandes, con la misma seriedad. Empieza con lo que consumes hoy y sube cuando tu operación crezca. ¿Cuántos kilos usas al mes?</p>
         <div class="kilos"><output data-kg></output> kg al mes</div>
-        <input type="range" data-kilos min="1" max="160" aria-label="Kilos al mes"></article>
+        <input type="range" data-kilos min="1" max="150" aria-label="Kilos al mes"></article>
       <article class="dec"><h3><span>Calidad</span>La que tú elijas</h3>
         <p>Del blend de rendimiento a microlotes de especialidad. Tú escoges la línea según lo que sirves y a quién se lo sirves.</p>
         <div class="chips" data-lineas role="group" aria-label="Elige la línea"></div></article>
@@ -97,10 +97,10 @@
 
 <section class="sec precio" id="precio">
   <h2>Precio a la medida de tu volumen</h2>
-  <p class="lead">Cada 20 kilos más al mes, tu kilo baja $10. Mueve el grano y calcula tu mes.</p>
+  <p class="lead">Cada 20 kilos más al mes, tu kilo baja $10. Desde 100 kg queda en <span data-p="bajo">$320</span>, nuestro mejor precio.</p>
   <div class="pr-grid">
-    <div><div class="esc" id="esc" role="group" aria-label="Precio por kilo según tus kilos al mes"></div><p class="esc-n">Precio por kilo a partir de esos kilos al mes. Desde 160 kg, precio especial.</p>
-      <div class="mueve"><label for="kgPrecio">Kilos al mes</label><div class="kilos"><output data-kg></output> kg</div><input id="kgPrecio" type="range" data-kilos min="1" max="160"></div></div>
+    <div><div class="esc" id="esc" role="group" aria-label="Precio por kilo según tus kilos al mes"></div><p class="esc-n">Precio por kilo a partir de esos kilos al mes. Con 100 kg o más, el kilo queda en <span data-p="bajo">$320</span>.</p>
+      <div class="mueve"><label for="kgPrecio">Kilos al mes</label><div class="kilos"><output data-kg></output> kg</div><input id="kgPrecio" type="range" data-kilos min="1" max="150"></div></div>
     <div class="res"><h3>Tu cálculo</h3>
       <div class="grupo" data-lineas-g role="group" aria-label="Línea"></div>
       <div id="calc" aria-live="polite"></div>
@@ -110,9 +110,12 @@
 
 <section class="sec verde" id="formas">
   <h2>Dos formas de trabajar juntos</h2>
-  <div class="formas">
-    <article class="forma f1"><h3>Mayoreo</h3><ul><li>Precio escalonado por volumen</li><li>Entrega programada</li><li>Grano o molido, tostado a tu perfil</li><li>A mayor volumen mensual, mejor precio por kilo</li></ul><a class="btn" data-cotiza href="cotizar.html">Cotizar café</a></article>
-    <article class="forma f2 terra"><div><h3>Máquinas en renta, comodato o venta</h3><ul><li>Vending, superautomáticas, espresso y molinos</li><li>Soporte, mantenimiento y café incluido</li><li>Café perfecto en oficina, restaurante o cafetería</li><li>Renta sin gran inversión inicial, o compra tu equipo</li></ul><div class="acciones"><a class="btn claro" href="cotizar.html?maquina=1">Cotizar máquina</a><a class="btn linea" href="catalogo.html">Ver catálogo</a></div></div><img src="assets/maquina.png" width="334" height="387" alt="Máquina de café automática profesional" loading="lazy"></article>
+  <p class="lead">Van de la mano: el café que sirves y la máquina que lo prepara, con el mismo proveedor. Toma uno o los dos.</p>
+  <div class="mancuerna">
+    <article class="forma"><div class="f-esc bolsas" id="bolsasF" aria-hidden="true"></div>
+      <div class="f-txt"><h3>Café de mayoreo</h3><ul><li>De <span data-p="alto">$370</span> a <span data-p="bajo">$320</span> por kilo, según tu volumen</li><li>Grano o molido, tostado a tu perfil</li><li>Entrega programada</li></ul><div class="acciones"><a class="btn claro" data-cotiza href="cotizar.html">Cotizar café</a><a class="btn linea" href="#precio">Ver precios</a></div></div></article>
+    <article class="forma"><div class="f-esc" aria-hidden="true"><img src="assets/maquinas/geniale2v.webp" width="455" height="354" alt="" loading="lazy" style="--a:55"><img src="assets/maquinas/anfim.webp" width="198" height="476" alt="" loading="lazy" style="--a:58"><img src="assets/maquinas/kreatouch.webp" width="333" height="582" alt="" loading="lazy" style="--a:75"></div>
+      <div class="f-txt"><h3>Máquinas en renta o venta</h3><ul><li>Espresso, molinos, superautomáticas y vending</li><li>Renta o comodato con soporte, mantenimiento y café</li><li>Sin gran inversión inicial, o cómprala</li></ul><div class="acciones"><a class="btn claro" href="cotizar.html?maquina=1">Cotizar máquina</a><a class="btn linea" href="catalogo.html">Ver catálogo</a></div></div></article>
   </div>
 </section>
 
@@ -160,6 +163,6 @@
 </section>
 </main>
 <footer><span>© 2026 Lote, una marca de Frida Café</span><ul><li><a data-red="instagram" target="_blank" rel="noopener">Instagram</a></li><li><a data-red="facebook" target="_blank" rel="noopener">Facebook</a></li><li><a data-red="tiktok" target="_blank" rel="noopener">TikTok</a></li><li><a data-red="fridaCafe" target="_blank" rel="noopener">Frida Café</a></li></ul><span>Hecho en México</span></footer>
-<script src="js/datos.js?v=5"></script><script src="js/bolsa.js?v=5"></script><script src="js/hero.js?v=5"></script><script src="js/inicio.js?v=5"></script>
+<script src="js/datos.js?v=7"></script><script src="js/bolsa.js?v=7"></script><script src="js/hero.js?v=7"></script><script src="js/inicio.js?v=7"></script>
 </body>
 </html>

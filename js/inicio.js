@@ -11,7 +11,7 @@ $$('[data-regiones]').forEach(d => d.innerHTML = REGIONES.map(r => `<button type
 $('[data-lineas]').innerHTML = Object.entries(LINEAS).map(([k, l]) => `<button type="button" class="chip" data-linea="${k}">${l.n}</button>`).join('');
 $('[data-lineas-g]').innerHTML = Object.entries(LINEAS).map(([k, l]) => `<button type="button" data-linea="${k}">${l.n}</button>`).join('');
 $('#tres').innerHTML = Object.entries(LINEAS).map(([k, l]) => `<article class="lin terra" data-l="${k}"><h3>${l.n}</h3><div class="nivel">${[1, 2, 3].map(i => granito(i <= l.nivel)).join('')}<span>nivel de especialidad</span></div><p>${TXT[k][0]}</p><p>${TXT[k][1]}</p><button type="button" class="btn claro" data-linea="${k}">Elegir ${l.n}</button></article>`).join('');
-$('#esc').innerHTML = ESCALONES.map((k, i) => `<button type="button" data-rango="${k}" style="--h:${100 - i * 8}%"><b></b><span>${k}<i> kg</i></span></button>`).join('');
+$('#esc').innerHTML = ESCALONES.map((k, i) => `<button type="button" data-rango="${k}" style="--h:${100 - i * 10}%"><b></b><span>${k}${k === ESCALA.tope ? '+' : ''} kg</span></button>`).join('');
 $('#cargas').innerHTML = [10, 38, 66, 94].map(x => `<g class="carga"><rect x="${x}" y="22" width="25" height="56" rx="3" fill="#cda871" stroke="#7a5526"/><path d="M${x} 32v-7q0-3 3-3h19q3 0 3 3v7z" fill="#3b4a2f"/><circle cx="${x + 12.5}" cy="44" r="6" fill="none" stroke="#3b4a2f" stroke-width="1.6"/><path d="M${x + 5} 57h15" stroke="#b5532a" stroke-width="2.4"/></g>`).join('');
 
 let previo = {};
@@ -22,9 +22,8 @@ function pinta() {
   marca('[data-rango]', b => escalon(+b.dataset.rango) === escalon(S.kg));
   $$('.lin').forEach(a => { const on = a.dataset.l === S.linea, b = $('button', a); a.dataset.on = on; b.textContent = on ? `${LINEAS[a.dataset.l].n}, elegida` : `Elegir ${LINEAS[a.dataset.l].n}`; b.setAttribute('aria-pressed', on); });
   $$('[data-rango]').forEach(b => { const p = precioKg(S.linea, +b.dataset.rango); b.firstChild.textContent = p ? mx(p) : ''; });
-  const mucho = !pk && LOTE.precios[S.linea];
   $$('[data-kg]').forEach(o => o.textContent = S.kg);
-  $$('[data-kilos]').forEach(r => { r.value = S.kg; r.style.setProperty('--p', (S.kg - 1) / 159 * 100 + '%'); r.setAttribute('aria-valuetext', S.kg + ' kilos al mes'); });
+  $$('[data-kilos]').forEach(r => { r.value = S.kg; r.style.setProperty('--p', (S.kg - 1) / 149 * 100 + '%'); r.setAttribute('aria-valuetext', S.kg + ' kilos al mes'); });
   if (previo.region !== S.region || previo.tipo !== tipo) { const v = $('#selloVivo'); v.innerHTML = sello(TIPOS[tipo].n, S.region.toUpperCase()); v.classList.remove('giro'); void v.offsetWidth; v.classList.add('giro'); }
   if (previo.region !== S.region || previo.tipo !== tipo || previo.linea !== S.linea) $('#bolsaViva').innerHTML = bolsa({ tipo, region: S.region, linea: S.linea });
   if (previo.region !== S.region) $('#repisa').innerHTML = Object.keys(TIPOS).map(t => `<button type="button" data-tipo="${t}" aria-label="${TIPOS[t].t.toLowerCase()}">${bolsa({ tipo: t, region: S.region })}</button>`).join('');
@@ -32,9 +31,9 @@ function pinta() {
   previo = { region: S.region, tipo, linea: S.linea };
   const bolsas = S.kg === 1 ? '1 bolsa al mes' : S.kg + ' bolsas al mes';
   $('#bolsaTxt').textContent = bolsas; $('#tira1').textContent = `${S.region}, ${L.n}`; $('#tira2').textContent = pk ? `${S.kg} kg, ${mx(pk * S.kg)}` : `${S.kg} kg al mes`;
-  $('#precioVivo').innerHTML = pk ? `${mx(pk)} por kilo.<br>${mx(pk * S.kg)} al mes por ${S.kg} kg.` : mucho ? `Con ${S.kg} kg al mes te damos un precio especial.` : `Línea ${L.n}: te cotizamos tus ${S.kg} kg a la medida.`;
+  $('#precioVivo').innerHTML = pk ? `${mx(pk)} por kilo.<br>${mx(pk * S.kg)} al mes por ${S.kg} kg.` : `Línea ${L.n}: te cotizamos tus ${S.kg} kg a la medida.`;
   $('#calc').innerHTML = `<div class="fila"><span>Volumen</span><b>${S.kg} kg al mes</b></div><div class="fila"><span>Precio por kilo</span><b>${pk ? mx(pk) : 'A la medida'}</b></div>
-    <div class="tot">${pk ? `<span>Total estimado al mes</span><b>${mx(pk * S.kg)}</b>` : `<b class="txt">Te damos tu precio por WhatsApp</b>`}</div><p class="nota">${pk ? 'En pesos mexicanos, IVA por separado. Confirmamos tu total al cotizar.' : mucho ? `Desde ${LOTE.precios[S.linea].aMedida} kg al mes negociamos contigo un precio especial.` : `La línea ${L.n} se cotiza según región y perfil. Arma tu solicitud y te respondemos con el precio.`}</p>`;
+    <div class="tot">${pk ? `<span>Total estimado al mes</span><b>${mx(pk * S.kg)}</b>` : `<b class="txt">Te damos tu precio por WhatsApp</b>`}</div><p class="nota">${pk ? 'En pesos mexicanos, IVA por separado. Confirmamos tu total al cotizar.' : `La línea ${L.n} se cotiza según región y perfil. Arma tu solicitud y te respondemos con el precio.`}</p>`;
   const q = new URLSearchParams({ linea: S.linea, region: S.region, pres: S.pres, tostado: S.tos, kg: S.kg });
   $$('[data-cotiza]').forEach(a => a.href = 'cotizar.html?' + q);
 }
@@ -58,3 +57,7 @@ function avanza() {
 }
 let pide = 0; const agenda = () => { if (!pide) pide = requestAnimationFrame(() => { pide = 0; avanza(); }); };
 addEventListener('scroll', agenda, { passive: true }); addEventListener('resize', agenda); avanza();
+
+/* las bolsas que comparten barra con las máquinas */
+$('#bolsasF').innerHTML = [['grano-intenso', 'Oaxaca'], ['grano-medio', 'Chiapas'], ['molido-medio', 'Puebla']].map(([tipo, region]) => bolsa({ tipo, region })).join('');
+$$('[data-p]').forEach(s => s.textContent = mx(precioKg('negocio', s.dataset.p === 'alto' ? 1 : ESCALA.tope)));

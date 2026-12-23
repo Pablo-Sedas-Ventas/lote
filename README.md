@@ -7,6 +7,6 @@ Página web de Lote, café mexicano de mayoreo: https://pablo-sedas-ventas.githu
 - `catalogo.html`: catálogo de máquinas. Los equipos se editan en `js/maquinas.js` y sus fotos van en `assets/maquinas/`.
 - `cotizar.html`: cotización con PDF y WhatsApp.
 
-Fotos de la portada: canasta de George Chernilevsky (dominio público) y granos de Evan-Amos (CC0), de Wikimedia Commons.
+Fotos de la portada: canasta de George Chernilevsky (dominio público) y café tostado de "PopSmoke Vets 2015 (Unsplash)" (CC0), de Wikimedia Commons.
 
 Este repositorio es público: no guardar aquí datos de clientes ni bancarios.

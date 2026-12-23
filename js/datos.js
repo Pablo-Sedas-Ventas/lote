@@ -14,10 +14,10 @@ const LOTE = {
 
   /* Precio por kilo (MXN) según los kilos totales al mes.
      Empieza en `base` y baja `baja` pesos cada `cada` kilos: 1 a 19 kg $370, 20 a 39 kg $360, 40 a 59 kg $350...
-     Desde `aMedida` kilos ya no se muestra precio: se cotiza directo.
+     Desde `tope` kilos ya no baja más: 100 kg o más, $320.
      null = "te lo cotizamos" (no se inventa ningún número). */
   precios: {
-    negocio:  { base: 370, baja: 10, cada: 20, aMedida: 160 },
+    negocio:  { base: 370, baja: 10, cada: 20, tope: 100 },
     servicio: null,
     origen:   null
   }
@@ -29,10 +29,10 @@ const LINEAS = {
   origen:   { n: 'Origen',   nivel: 3 }
 };
 const REGIONES = ['Chiapas', 'Oaxaca', 'Puebla', 'Nayarit'];
-const precioKg = (linea, kgMes) => { const p = LOTE.precios[linea]; return p && kgMes < p.aMedida ? p.base - p.baja * Math.floor(kgMes / p.cada) : null; };
-/* escalones de la calculadora: [1, 20, 40 ... 140] */
-const ESCALA = LOTE.precios.negocio, ESCALONES = Array.from({ length: ESCALA.aMedida / ESCALA.cada }, (_, i) => i * ESCALA.cada || 1);
-const escalon = kg => Math.floor(kg / ESCALA.cada);
+const precioKg = (linea, kgMes) => { const p = LOTE.precios[linea]; return p ? p.base - p.baja * Math.floor(Math.min(kgMes, p.tope) / p.cada) : null; };
+/* escalones de la calculadora: [1, 20, 40, 60, 80, 100] */
+const ESCALA = LOTE.precios.negocio, ESCALONES = Array.from({ length: ESCALA.tope / ESCALA.cada + 1 }, (_, i) => i * ESCALA.cada || 1);
+const escalon = kg => Math.floor(Math.min(kg, ESCALA.tope) / ESCALA.cada);
 const mx = n => '$' + n.toLocaleString('es-MX');
 const wa = texto => `https://wa.me/${LOTE.whatsapp}?text=${encodeURIComponent(texto)}`;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];

@@ -17,7 +17,7 @@ const op = (l, v) => l.map(([k, t]) => `<option value="${k}"${k === v ? ' select
 function dibuja() {
   $('#cafes').innerHTML = cafes.map((c, i) => `<div class="cafe" data-i="${i}"><div class="cafe-t"><strong>Café ${cafes.length > 1 ? i + 1 : 'de tu lote'}</strong>${cafes.length > 1 ? `<button type="button" class="quita" aria-label="Quitar café ${i + 1}">Quitar</button>` : ''}</div>
   <div class="campos"><label class="campo">Línea<select data-c="linea">${op(Object.entries(LINEAS).map(([k, l]) => [k, l.n]), c.linea)}</select></label><label class="campo">Región<select data-c="region">${op(REGIONES.map(r => [r, r]), c.region)}</select></label><label class="campo">Presentación<select data-c="pres">${op([['grano', 'Grano'], ['molido', 'Molido']], c.pres)}</select></label><label class="campo">Tostado<select data-c="tostado">${op([['medio', 'Medio'], ['intenso', 'Intenso']], c.tostado)}</select></label></div>
-  <div class="kg-f"><input type="range" min="1" max="160" value="${c.kg}" aria-label="Kilos al mes, café ${i + 1}"><div class="cant"><button type="button" data-d="-1" aria-label="Quitar un kilo">−</button><input type="number" inputmode="numeric" min="1" max="2000" value="${c.kg}" aria-label="Escribe los kilos al mes, café ${i + 1}"><span>kg</span><button type="button" data-d="1" aria-label="Agregar un kilo">+</button></div></div></div>`).join('');
+  <div class="kg-f"><input type="range" min="1" max="150" value="${c.kg}" aria-label="Kilos al mes, café ${i + 1}"><div class="cant"><button type="button" data-d="-1" aria-label="Quitar un kilo">−</button><input type="number" inputmode="numeric" min="1" max="2000" value="${c.kg}" aria-label="Escribe los kilos al mes, café ${i + 1}"><span>kg</span><button type="button" data-d="1" aria-label="Agregar un kilo">+</button></div></div></div>`).join('');
   $('#mas').hidden = cafes.length >= 6; pinta();
 }
 function ponKg(i, v, origen) {
@@ -41,11 +41,11 @@ function cuenta() {
 }
 function pinta() {
   const c = cuenta(), f = cafes[0], prox = (Math.floor(c.kg / ESCALA.cada) + 1) * ESCALA.cada;
-  $$('.kg-f [type=range]').forEach(r => r.style.setProperty('--p', (r.value - 1) / 159 * 100 + '%'));
+  $$('.kg-f [type=range]').forEach(r => r.style.setProperty('--p', (r.value - 1) / 149 * 100 + '%'));
   $('#hSello').innerHTML = sello(TIPOS[`${f.pres}-${f.tostado}`].n, f.region.toUpperCase());
   $('#hLineas').innerHTML = c.l.map(x => `<div class="l-item"><span>${x.n}<small>${x.d}</small><small>${x.kg} kg${x.pu ? ' × ' + mx(x.pu) : ''}</small></span><b>${x.pu ? mx(x.sub) : 'Por cotizar'}</b></div>`).join('') +
     `<div class="h-tot"><span>${c.faltan && c.total ? 'Subtotal' : 'Total estimado'}<br>${c.kg} kg al mes</span>${c.total ? `<b>${mx(c.total)}</b>` : '<b class="txt">Te lo cotizamos<br>a la medida</b>'}</div>` +
-    (c.total && !c.faltan && prox - c.kg <= 10 ? `<p class="ahorro">${prox < ESCALA.aMedida ? `Con ${prox - c.kg} kg más, tu kilo baja a ${mx(precioKg('negocio', prox))}.` : `Con ${prox - c.kg} kg más te damos un precio especial.`}</p>` : '');
+    (c.total && !c.faltan && prox <= ESCALA.tope && prox - c.kg <= 10 ? `<p class="ahorro">Con ${prox - c.kg} kg más, tu kilo baja a ${mx(precioKg('negocio', prox))}.</p>` : '');
 
   $('#bKg').textContent = `${c.kg} kg al mes`; $('#bTot').textContent = c.total ? mx(c.total) + (c.faltan ? ' +' : '') : 'Ver cotización';
 }
