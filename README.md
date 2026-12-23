@@ -1,6 +1,6 @@
 # Lote, una marca de Frida Café
 
-Página web de Lote, café mexicano de mayoreo: https://pablo-sedas-ventas.github.io/lote/
+Página web de Lote, café mexicano de mayoreo: https://lotecafe.pages.dev/
 
 - `js/datos.js`: precios, WhatsApp, correo y redes. Es lo único que hay que tocar para cambiarlos.
 - `index.html`: página principal.
