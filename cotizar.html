@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arma tu cotización | Lote, café mexicano de mayoreo</title>
+<meta name="description" content="Cuéntanos tu operación, calcula tus kilos y descarga tu cotización de café Lote en PDF.">
+<meta name="theme-color" content="#3b4a2f">
+<link rel="icon" href="assets/icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/lote.css?v=2">
+<link rel="stylesheet" href="css/cotizar.css?v=2">
+</head>
+<body class="cot">
+<a class="salta" href="#form">Ir a la cotización</a>
+<nav class="nav" aria-label="Principal"><a class="marca" href="./" aria-label="Lote, ir al inicio">LOTE</a><a class="volver" href="./">Volver al inicio</a></nav>
+<main>
+<header class="c-top"><h1>Arma tu cotización</h1><p class="lead">Cuéntanos tu operación, elige tu café y llévate tu cotización en PDF.</p></header>
+<form class="c-grid" id="form" novalidate>
+  <div>
+    <fieldset class="paso"><legend><b>Paso 1</b>Cuéntanos tu operación</legend>
+      <p class="et" id="eTipo">Tipo de negocio</p><div class="chips" role="group" aria-labelledby="eTipo" id="gTipo"></div>
+      <p class="et" id="eMet">¿Cómo preparas el café?</p><div class="chips" role="group" aria-labelledby="eMet" id="gMet"></div>
+      <details class="tazas"><summary>¿No sabes cuántos kilos usas? Calcúlalo por tazas</summary>
+        <div class="t-in"><label class="campo">Tazas al día<input id="tz" type="number" inputmode="numeric" min="1" max="5000" value="80"></label><label class="campo">Días al mes<input id="dm" type="number" inputmode="numeric" min="1" max="31" value="26"></label>
+        <p aria-live="polite">Necesitas cerca de <strong id="tzKg"></strong> al mes</p><button type="button" class="btn linea" id="usaKg">Usar estos kilos</button></div>
+        <p class="ayuda">Cálculo aproximado: 100 tazas por kilo.</p></details>
+    </fieldset>
+    <fieldset class="paso"><legend><b>Paso 2</b>Elige tu café</legend>
+      <div id="cafes"></div>
+      <button type="button" class="btn linea" id="mas">Agregar otro café</button>
+      <label class="check"><input type="checkbox" id="maquina"><span>También quiero información de renta o comodato de máquina</span></label>
+    </fieldset>
+    <fieldset class="paso"><legend><b>Paso 3</b>¿Para quién y a dónde?</legend>
+      <div class="campos">
+        <label class="campo">Tu nombre<input id="nombre" autocomplete="name" aria-describedby="aviso"></label>
+        <label class="campo">Teléfono o WhatsApp (10 dígitos)<input id="tel" type="tel" autocomplete="tel" aria-describedby="aviso"></label>
+        <label class="campo">Negocio<input id="negocio" autocomplete="organization" aria-describedby="aviso"></label>
+        <label class="campo">Correo (opcional)<input id="correo" type="email" autocomplete="email" aria-describedby="aviso"></label>
+        <label class="campo">Colonia y ciudad<input id="ciudad" autocomplete="address-level2" aria-describedby="aviso"></label>
+        <label class="campo">Código postal<input id="cp" inputmode="numeric" maxlength="5" autocomplete="postal-code" aria-describedby="aviso"></label>
+        <label class="campo full">¿Cada cuánto quieres tu entrega?<select id="frec"><option>Cada semana</option><option selected>Cada quincena</option><option>Cada mes</option></select></label>
+        <label class="campo full">Notas (opcional)<textarea id="notas" rows="3" placeholder="Horario para recibir, molienda especial, insumos que necesitas"></textarea></label>
+      </div>
+    </fieldset>
+  </div>
+  <aside class="hoja-c" id="hoja" aria-label="Tu cotización">
+    <div class="h-top"><div id="hSello"></div><div><strong class="marca">LOTE</strong><span id="hFolio"></span><span id="hFecha"></span></div></div>
+    <div id="hLineas" aria-live="polite"></div>
+    <p class="aviso" id="aviso" role="alert"></p>
+    <button class="btn terra-b" type="button" id="pdf">Descargar cotización en PDF</button>
+    <button class="btn linea" type="submit">Enviar por WhatsApp</button>
+    <p class="nota">Estimado en pesos mexicanos, IVA por separado. Entrega sin costo en CDMX y área metropolitana; al resto del país te cotizamos el envío.</p>
+  </aside>
+</form>
+<a class="barra" id="barra" href="#hoja"><span id="bKg"></span><b id="bTot"></b></a>
+</main>
+<footer><span>© 2026 Lote, una marca de Frida Café</span><a href="mailto:ventas@comer5h.com">ventas@comer5h.com</a></footer>
+<script src="js/datos.js?v=2"></script><script src="js/bolsa.js?v=2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" defer></script>
+<script src="js/cotizar.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lote | Café mexicano de mayoreo para negocios</title>
+<meta name="description" content="Café 100% mexicano por volumen para hoteles, restaurantes, cafeterías y oficinas. Calcula tus kilos y descarga tu cotización en PDF. Una marca de Frida Café.">
+<meta name="theme-color" content="#3b4a2f">
+<link rel="canonical" href="https://pablo-sedas-ventas.github.io/lote/">
+<meta property="og:type" content="website"><meta property="og:locale" content="es_MX">
+<meta property="og:title" content="Lote. Tu café, a tu medida.">
+<meta property="og:description" content="Café 100% mexicano de mayoreo. Calcula tus kilos y descarga tu cotización.">
+<meta property="og:url" content="https://pablo-sedas-ventas.github.io/lote/">
+<meta property="og:image" content="https://pablo-sedas-ventas.github.io/lote/assets/compartir.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/lote.css?v=2">
+</head>
+<body>
+<a class="salta" href="#contenido">Ir al contenido</a>
+<nav class="nav" id="nav" aria-label="Principal">
+  <a class="marca" href="#inicio" aria-label="Lote, ir al inicio">LOTE</a>
+  <ul>
+    <li><a href="#decides">Tú decides</a></li>
+    <li><a href="#lineas">Líneas</a></li>
+    <li><a href="#precio">Precio</a></li>
+    <li><a href="#formas">Mayoreo y máquinas</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+  <a class="btn claro" href="cotizar.html">Cotizar</a>
+  <button class="menu" id="menu" aria-label="Menú" aria-expanded="false"><i></i><i></i></button>
+</nav>
+
+<main id="contenido">
+<header class="hero" id="inicio">
+  <div class="stage"><canvas id="tolva" role="img" aria-label="LOTE: una canasta llena las letras con granos de café"></canvas><div id="selloHero"></div></div>
+  <div class="regla"><i></i></div>
+  <div class="cuenta"><span><b><span id="kg">0</span> kg</b> <span id="kgTier">Se está llenando tu lote</span></span><span id="pista">Mueve la canasta</span><button id="otroLote" type="button" hidden>Llenar otro lote</button></div>
+  <div class="pie-hero">
+    <div><h1>Tu café, a tu medida.</h1><p>Café 100% mexicano por volumen para hoteles, restaurantes, cafeterías y oficinas. Lote chico o grande, con la misma calidad.</p></div>
+    <div class="acciones"><a class="btn" href="cotizar.html">Armar mi cotización</a><a class="btn linea" href="#precio">Calcular mis kilos</a></div>
+  </div>
+</header>
+
+<section class="sec quien" id="nosotros">
+  <div>
+    <h2>Un solo proveedor para todo tu café</h2>
+    <p class="lead">Lote es la línea de café 100% mexicano pensada para negocios. Trabajamos con productores de varias regiones del país y entregamos café consistente, lote tras lote.</p>
+    <p class="lead">Tu cliente no compra café para tomarlo: lo sirve y lo revende. Por eso hablamos tu idioma: <strong>consistencia, abasto y margen.</strong></p>
+  </div>
+  <div class="origen-vivo">
+    <div id="selloVivo"></div>
+    <div class="chips" data-regiones role="group" aria-label="Regiones de origen"></div>
+    <p class="regiones-p">Seis regiones de origen. Escoge una y así sale en tu sello.</p>
+  </div>
+</section>
+
+<section class="sec verde decides" id="decides">
+  <h2>Cuatro cosas que decides tú</h2>
+  <p class="lead">Muévele aquí mismo: la bolsa cambia con cada decisión y al final te llevas tu precio.</p>
+  <div class="dec-grid">
+    <div class="dec-bolsa"><div id="bolsaViva"></div><p id="bolsaTxt" aria-live="polite"></p></div>
+    <div class="dec-lista">
+      <div class="tira" aria-hidden="true"><span id="tira1"></span><span id="tira2"></span></div>
+      <article class="dec"><h3><span>Origen</span>100% mexicano</h3>
+        <p>De varias regiones y trazable por origen, no genérico. Es café de altura seleccionado en cada cosecha, con una historia que le puedes contar a tu cliente.</p>
+        <div class="chips" data-regiones role="group" aria-label="Elige la región"></div></article>
+      <article class="dec"><h3><span>Volumen</span>Lotes a tu medida</h3>
+        <p>Chicos o grandes, con la misma seriedad. Empieza con lo que consumes hoy y sube cuando tu operación crezca. ¿Cuántos kilos usas al mes?</p>
+        <div class="kilos"><output data-kg></output> kg al mes</div>
+        <input type="range" data-kilos min="1" max="150" aria-label="Kilos al mes"></article>
+      <article class="dec"><h3><span>Calidad</span>La que tú elijas</h3>
+        <p>Del blend de rendimiento a microlotes de especialidad. Tú escoges la línea según lo que sirves y a quién se lo sirves.</p>
+        <div class="chips" data-lineas role="group" aria-label="Elige la línea"></div></article>
+      <article class="dec"><h3><span>Precio</span>El que necesitas</h3>
+        <p>Pagas por la calidad que tu operación pide, sin sorpresas. Entre más kilos al mes, mejor precio por kilo.</p>
+        <div class="precio-vivo" id="precioVivo" aria-live="polite"></div>
+        <a class="btn claro" data-cotiza href="cotizar.html">Cotizar este café</a></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec lineas" id="lineas">
+  <h2>Tres líneas, una para cada tipo de negocio</h2>
+  <div class="tres" id="tres"></div>
+</section>
+
+<section class="sec pres" id="presentaciones">
+  <div class="pres-top"><div><h2>Grano o molido, tostado a tu perfil</h2><p class="lead">Cada bolsa lleva su ficha: región, altura, perfil, presentación y contenido. La trazabilidad se ve.</p></div>
+  <div class="interr"><div class="grupo" role="group" aria-label="Presentación"><button data-pres="grano">Grano</button><button data-pres="molido">Molido</button></div><div class="grupo" role="group" aria-label="Tostado"><button data-tos="medio">Medio</button><button data-tos="intenso">Intenso</button></div></div></div>
+  <div class="repisa" id="repisa"></div>
+</section>
+
+<section class="sec precio" id="precio">
+  <h2>Precio a la medida de tu volumen</h2>
+  <p class="lead">Mueve el grano y calcula tu mes. A mayor volumen, mejor precio por kilo.</p>
+  <div class="pr-grid">
+    <div><div class="esc" id="esc"></div>
+      <div class="mueve"><label for="kgPrecio">Kilos al mes</label><div class="kilos"><output data-kg></output> kg</div><input id="kgPrecio" type="range" data-kilos min="1" max="150"></div></div>
+    <div class="res"><h3>Tu cálculo</h3>
+      <div class="grupo" data-lineas-g role="group" aria-label="Línea"></div>
+      <div id="calc" aria-live="polite"></div>
+      <a class="btn terra-b" data-cotiza href="cotizar.html">Hacer mi cotización en PDF</a></div>
+  </div>
+</section>
+
+<section class="sec verde" id="formas">
+  <h2>Dos formas de trabajar juntos</h2>
+  <div class="formas">
+    <article class="forma f1"><h3>Mayoreo</h3><ul><li>Precio escalonado por volumen</li><li>Entrega programada</li><li>Grano o molido, tostado a tu perfil</li><li>A mayor volumen mensual, mejor precio por kilo</li></ul><a class="btn" data-cotiza href="cotizar.html">Cotizar café</a></article>
+    <article class="forma f2 terra"><div><h3>Renta y comodato de máquinas</h3><ul><li>Equipo profesional en renta o comodato</li><li>Soporte, mantenimiento y café incluido</li><li>Café perfecto en oficina, restaurante o cafetería</li><li>Sin gran inversión inicial</li></ul><a class="btn claro" href="cotizar.html?maquina=1">Cotizar con máquina</a></div><img src="assets/maquina.png" width="334" height="387" alt="Máquina de café automática profesional" loading="lazy"></article>
+  </div>
+</section>
+
+<section class="sec proceso" id="proceso">
+  <h2>De la cotización a tu barra, sin complicaciones</h2>
+  <div class="ruta" id="ruta">
+    <div class="camino" aria-hidden="true"><svg class="camion" viewBox="0 0 210 112">
+      <g id="cargas"></g><path d="M4 78h134v14H4z" fill="#26301e"/><path d="M4 48v32M46 48v32M92 48v32M136 40v40M4 54h132" stroke="#8a5a2b" stroke-width="5" fill="none"/>
+      <path d="M140 92V34q0-6 6-6h28q5 0 8 4l18 24q5 3 5 9v27z" fill="#b5532a"/><path d="M154 38h18l15 20h-33z" fill="#f2eadd"/><path d="M200 70h6v9h-6z" fill="#f2eadd"/>
+      <g fill="#1e1b17"><circle cx="38" cy="94" r="15"/><circle cx="172" cy="94" r="15"/></g><g fill="#d8c7a3"><circle cx="38" cy="94" r="6"/><circle cx="172" cy="94" r="6"/></g></svg></div>
+    <ol class="pasos">
+      <li><b>Paso 1</b><h3>Cuéntanos tu operación</h3><p>Tipo de negocio, consumo mensual y método de preparación.</p></li>
+      <li><b>Paso 2</b><h3>Cotizamos a la medida</h3><p>Línea, tostado, presentación y precio por kilo según tu volumen.</p></li>
+      <li><b>Paso 3</b><h3>Entrega programada</h3><p>Recibes tu café con la frecuencia que tu operación pide.</p></li>
+      <li><b>Paso 4</b><h3>Seguimiento directo</h3><p>Un contacto que conoce tu cuenta y responde rápido.</p></li>
+    </ol>
+  </div>
+  <div class="acciones"><a class="btn" href="cotizar.html">Empezar con el paso 1</a></div>
+</section>
+
+<section class="sec porque" id="porque">
+  <h2>¿Por qué trabajar con Lote?</h2>
+  <ul>
+    <li><h3>Un solo proveedor</h3><p>Todo tu café, sin importar el tamaño de tu negocio.</p></li>
+    <li><h3>Calidad consistente</h3><p>El mismo perfil en taza, lote tras lote.</p></li>
+    <li><h3>Origen mexicano real</h3><p>Una historia de región que puedes contar a tu cliente.</p></li>
+    <li><h3>Trato de socio</h3><p>Atención directa, flexible y rápida. Sin contratos imposibles.</p></li>
+  </ul>
+</section>
+
+<section class="frida" aria-label="Una marca de Frida Café">
+  <img src="assets/frida-cafe.png" width="315" height="261" alt="Frida Café" loading="lazy">
+  <p><strong>Lote es una marca de Frida Café</strong>Nuestra marca insignia: café de especialidad orgánico, renta de máquinas y eventos.</p>
+</section>
+
+<section class="sec verde contacto" id="contacto">
+  <div><h2>Pídelo por lote. Hablemos.</h2>
+  <div class="acciones"><a class="btn terra-b" data-wa="Hola Pablo, vi la página de Lote y quiero cotizar café para mi negocio.">Escribir por WhatsApp</a><a class="btn linea" href="cotizar.html">Armar mi cotización</a></div></div>
+  <ul class="datos">
+    <li><b>Ventas</b>Pablo Sedas</li>
+    <li><b>Teléfono y WhatsApp</b><a href="tel:+525564933104">+52 55 6493 3104</a></li>
+    <li><b>Correo</b><a href="mailto:ventas@comer5h.com">ventas@comer5h.com</a></li>
+    <li><b>Sitio</b><a href="https://www.comer5h.com" target="_blank" rel="noopener">www.comer5h.com</a></li>
+  </ul>
+</section>
+</main>
+<footer><span>© 2026 Lote, una marca de Frida Café</span><ul><li><a data-red="instagram" target="_blank" rel="noopener">Instagram</a></li><li><a data-red="facebook" target="_blank" rel="noopener">Facebook</a></li><li><a data-red="tiktok" target="_blank" rel="noopener">TikTok</a></li><li><a data-red="fridaCafe" target="_blank" rel="noopener">Frida Café</a></li></ul><span>Hecho en México</span></footer>
+<script src="js/datos.js?v=2"></script><script src="js/bolsa.js?v=2"></script><script src="js/hero.js?v=2"></script><script src="js/inicio.js?v=2"></script>
+</body>
+</html>
