@@ -62,15 +62,19 @@ addEventListener('scroll', agenda, { passive: true }); addEventListener('resize'
 $('#bolsasF').innerHTML = [['grano-intenso', 'Oaxaca'], ['grano-medio', 'Chiapas'], ['molido-medio', 'Puebla']].map(([tipo, region]) => bolsa({ tipo, region })).join('');
 $$('[data-p]').forEach(s => s.textContent = mx(precioKg('negocio', s.dataset.p === 'alto' ? 1 : ESCALA.tope)));
 
-/* contacto: la frase arma el mensaje de WhatsApp */
+/* contacto: los campos escriben el mensaje de WhatsApp a la vista */
 (() => {
-  const neg = $('#mNeg'), que = $('#mQue'), kg = $('#mKg');
+  const v = id => $(id).value.trim();
   const pon = () => {
-    const cafe = que.value !== 'maquina', maq = que.value !== 'cafe', k = +kg.value;
-    $('#mKgs').hidden = !cafe;
-    $('#mPrecio').textContent = cafe ? `Con ${k} kg al mes, tu kilo queda en ${mx(precioKg('negocio', k))}.` : 'Tenemos renta, comodato y venta. Te decimos cuál te conviene.';
-    $('#mWa').href = wa(`Hola Pablo, tengo ${neg.value}. Quiero ${que.selectedOptions[0].text}${cafe ? `, unos ${k} kilos al mes` : ''}.`);
-    $('#mCot').href = 'cotizar.html?' + [cafe && `linea=negocio&kg=${k}`, maq && 'maquina=1'].filter(Boolean).join('&');
+    const q = v('#mQue'), cafe = q !== 'maquina', maq = q !== 'cafe', k = +v('#mKg'), kq = $('#mKg').selectedOptions[0].text;
+    $('#mKgs').hidden = $('#mTosC').hidden = !cafe;
+    const msj = ['Hola Pablo, quiero ' + { cafe: 'café', ambos: 'café y una máquina', maquina: 'una máquina' }[q] + ' para mi negocio.', '',
+      v('#mEmp') && 'Empresa: ' + v('#mEmp'), 'Tipo: ' + v('#mTipo'), 'Giro: ' + v('#mGiro'), 'Entorno: ' + v('#mEnt'),
+      cafe && 'Cantidad: ' + kq + ' al mes', cafe && 'Tostado: ' + v('#mTos'), v('#mNota') && 'Notas: ' + v('#mNota')].filter((l, i) => l || i === 1).join('\n');
+    $('#mTexto').textContent = msj; $('#mWa').href = wa(msj);
+    $('#mPrecio').textContent = cafe ? (k > 100 ? `Con más de 100 kg al mes, tu kilo queda en ${mx(precioKg('negocio', 100))}.` : `Con ${k} kg al mes, tu kilo queda en ${mx(precioKg('negocio', k))}.`) : 'Tenemos renta, comodato y venta. Te decimos cuál te conviene.';
+    const tos = { Medio: 'medio', Intenso: 'intenso' }[v('#mTos')];
+    $('#mCot').href = 'cotizar.html?' + [cafe && `linea=negocio&kg=${Math.min(k, 100)}`, cafe && tos && `tostado=${tos}`, maq && 'maquina=1'].filter(Boolean).join('&');
   };
-  [neg, que, kg].forEach(s => s.addEventListener('change', pon)); pon();
+  $('#mForm').addEventListener('input', pon); $('#mForm').addEventListener('submit', e => e.preventDefault()); pon();
 })();

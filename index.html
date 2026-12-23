@@ -6,19 +6,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lote | Café mexicano de mayoreo para negocios</title>
 <meta name="description" content="Café 100% mexicano por volumen para hoteles, restaurantes, cafeterías y oficinas. Calcula tus kilos y descarga tu cotización en PDF. Una marca de Frida Café.">
-<meta name="theme-color" content="#3b4a2f">
+<meta name="theme-color" content="#fbf7f0">
 <link rel="canonical" href="https://lotecafe.pages.dev/">
 <meta property="og:type" content="website"><meta property="og:locale" content="es_MX">
 <meta property="og:title" content="Lote. Tu café, a tu medida.">
 <meta property="og:description" content="Café 100% mexicano de mayoreo. Calcula tus kilos y descarga tu cotización.">
 <meta property="og:url" content="https://lotecafe.pages.dev/">
-<meta property="og:image" content="https://lotecafe.pages.dev/assets/compartir.jpg?v=8">
+<meta property="og:image" content="https://lotecafe.pages.dev/assets/compartir.jpg?v=9">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icono.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/canasta.webp?v=8"><link rel="preload" as="image" href="assets/granos.webp?v=8"><link rel="preload" as="image" href="assets/cama.webp?v=8">
-<link rel="stylesheet" href="css/lote.css?v=8">
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/costal.webp?v=9"><link rel="preload" as="image" href="assets/granos.webp?v=9"><link rel="preload" as="image" href="assets/cama.webp?v=9">
+<link rel="stylesheet" href="css/lote.css?v=9">
 </head>
 <body>
 <a class="salta" href="#contenido">Ir al contenido</a>
@@ -38,9 +38,9 @@
 
 <main id="contenido">
 <header class="hero" id="inicio">
-  <div class="stage"><canvas id="tolva" role="img" aria-label="LOTE: una canasta llena las letras con granos de café"></canvas><div id="selloHero"></div></div>
+  <div class="stage"><canvas id="tolva" role="img" aria-label="LOTE: un costal llena las letras con granos de café"></canvas><div id="selloHero"></div></div>
   <div class="regla"><i></i></div>
-  <div class="cuenta"><span><b><span id="kg">0</span> kg</b> <span id="kgTier">Se está llenando tu lote</span></span><span id="pista">Mueve la canasta</span><button id="otroLote" type="button" hidden>Llenar otro lote</button></div>
+  <div class="cuenta"><span><b><span id="kg">0</span> kg</b> <span id="kgTier">Se está llenando tu lote</span></span><span id="pista">Mueve el costal</span><button id="otroLote" type="button" hidden>Llenar otro lote</button></div>
   <div class="pie-hero">
     <div><h1>Tu café, a tu medida.</h1><p>Café 100% mexicano por volumen para hoteles, restaurantes, cafeterías y oficinas. Lote chico o grande, con la misma calidad.</p></div>
     <div class="acciones"><a class="btn" href="cotizar.html">Armar mi cotización</a><a class="btn linea" href="#precio">Calcular mis kilos</a></div>
@@ -153,17 +153,27 @@
 </section>
 
 <section class="contacto" id="contacto">
-  <div class="etiqueta">
-    <div class="e-msj">
+  <div class="msj">
+    <form class="m-form" id="mForm">
       <h2>Pídelo por lote.<br>Hablemos.</h2>
-      <p class="e-ayuda" id="eAyuda">Elige lo tuyo y mándanos el mensaje ya escrito.</p>
-      <p class="e-frase" role="group" aria-describedby="eAyuda">Hola Pablo, tengo <select id="mNeg" aria-label="Tipo de negocio"><option>una cafetería</option><option>un restaurante</option><option>un hotel</option><option>una oficina</option><option>una panadería</option><option>otro negocio</option></select>. Quiero <select id="mQue" aria-label="Qué necesitas"><option value="cafe">café</option><option value="ambos">café y una máquina</option><option value="maquina">solo una máquina</option></select><span id="mKgs">, unos <select id="mKg" aria-label="Kilos al mes"><option>5</option><option>10</option><option selected>20</option><option>40</option><option>60</option><option>80</option><option>100</option></select> kilos al mes</span>.</p>
-      <p class="e-precio" id="mPrecio" aria-live="polite"></p>
+      <p class="m-ayuda">Cuéntanos de tu negocio y tu mensaje se escribe solo.</p>
+      <div class="m-campos">
+        <label class="m-campo todo"><span>Nombre de tu empresa (opcional)</span><input id="mEmp" autocomplete="organization" maxlength="60" placeholder="Escríbelo aquí"></label>
+        <label class="m-campo ancho"><span>Tipo de empresa</span><select id="mTipo"><option>Negocio independiente</option><option>Varias sucursales</option><option>Cadena o franquicia</option><option>Corporativo</option><option>Distribuidor</option></select></label>
+        <label class="m-campo ancho"><span>Entorno</span><select id="mEnt"><option>Barra con barista</option><option>Servicio a mesa</option><option>Autoservicio</option><option>Buffet o comedor</option><option>Sala de juntas</option><option>Habitaciones</option><option>Reventa</option></select></label>
+        <label class="m-campo"><span>Giro</span><select id="mGiro"><option>Cafetería</option><option>Restaurante</option><option>Hotel</option><option>Panadería</option><option>Oficina</option><option>Eventos</option><option>Tienda</option><option>Otro</option></select></label>
+        <label class="m-campo"><span>Qué necesitas</span><select id="mQue"><option value="cafe">Café</option><option value="ambos">Café y máquina</option><option value="maquina">Solo máquina</option></select></label>
+        <label class="m-campo" id="mKgs"><span>Cantidad al mes</span><select id="mKg"><option value="5">5 kg</option><option value="10">10 kg</option><option value="20" selected>20 kg</option><option value="40">40 kg</option><option value="60">60 kg</option><option value="80">80 kg</option><option value="100">100 kg</option><option value="101">Más de 100 kg</option></select></label>
+        <label class="m-campo" id="mTosC"><span>Tostado</span><select id="mTos"><option>Medio</option><option>Intenso</option><option>Quiero probar los dos</option></select></label>
+        <label class="m-campo todo"><span>Algo más que debamos saber (opcional)</span><textarea id="mNota" rows="1" maxlength="300" placeholder="Zona de entrega, fecha, tazas al día"></textarea></label>
+      </div>
+    </form>
+    <div class="m-vista">
+      <p class="m-para"><span>Para: Lote, ventas</span><span>Pablo Sedas</span></p>
+      <p class="m-texto" id="mTexto"></p>
+      <p class="m-precio" id="mPrecio" aria-live="polite"></p>
       <div class="acciones"><a class="btn terra-b" id="mWa" target="_blank" rel="noopener">Enviar por WhatsApp</a><a class="btn linea" id="mCot" href="cotizar.html">Armar mi cotización</a></div>
-    </div>
-    <div class="e-talon">
-      <p><strong>Pablo Sedas</strong>Ventas</p>
-      <ul><li><b>Teléfono y WhatsApp</b><a href="tel:+525564933104">55 6493 3104</a></li><li><b>Correo</b><a href="mailto:ventas@comer5h.com">ventas@comer5h.com</a></li><li><b>Sitio</b><a href="https://www.comer5h.com" target="_blank" rel="noopener">www.comer5h.com</a></li></ul>
+      <p class="m-dir"><a href="tel:+525564933104">55 6493 3104</a><a href="mailto:ventas@comer5h.com">ventas@comer5h.com</a></p>
     </div>
   </div>
 </section>
@@ -177,6 +187,6 @@
   </div>
   <p class="pie-f"><span>© 2026 Lote, una marca de Frida Café</span><span>Hecho en México</span></p>
 </footer>
-<script src="js/datos.js?v=8"></script><script src="js/bolsa.js?v=8"></script><script src="js/hero.js?v=8"></script><script src="js/inicio.js?v=8"></script>
+<script src="js/datos.js?v=9"></script><script src="js/bolsa.js?v=9"></script><script src="js/hero.js?v=9"></script><script src="js/inicio.js?v=9"></script>
 </body>
 </html>
