@@ -18,7 +18,7 @@ function filtra() {
   $$('.k-sec').forEach(s => { let n = 0; $$('li[data-id]', s).forEach(li => { const x = maquina(li.dataset.id), ve = tope >= 90 || (x.m && x.m[0] <= tope); li.hidden = !ve; n += ve; }); s.hidden = (tipo && s.dataset.tipo !== tipo) || !n; if (!s.hidden) hay += n; });
   $('#nada').hidden = hay > 0; const r = $('#frente'), t = tope >= 90 ? 'Sin límite' : `hasta ${cm(tope)}`; $('#frTxt').textContent = t; r.value = tope; r.style.setProperty('--p', (tope - 15) / 75 * 100 + '%'); r.setAttribute('aria-valuetext', t);
 }
-const alInicio = () => scrollTo({ top: $('#lista').getBoundingClientRect().top + scrollY - ($('#filtro').offsetHeight || $('#tipos').offsetHeight) - 66, behavior: QUIETO ? 'instant' : 'smooth' });
+const alInicio = () => scrollTo({ top: $('#lista').getBoundingClientRect().top + scrollY - ($('#filtro').offsetHeight || $('#tipos').offsetHeight) - 66, behavior: 'instant' });
 $('#tipos').onclick = e => { const b = e.target.closest('button'); if (!b) return; tipo = b.dataset.t; filtra(); alInicio(); };
 $('#frente').oninput = e => { tope = +e.target.value; filtra(); };
 $('#limpia').onclick = () => { tipo = ''; tope = 90; filtra(); };
