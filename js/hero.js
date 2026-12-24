@@ -6,7 +6,7 @@
   const FUENTE = 'Arimo, Arial, sans-serif', DURA = 9, NG = 12, foto = s => { const i = new Image(); i.src = s; return i; }, 
     // si una foto falla por mala señal, la vuelve a pedir
     lista = async i => { for (let n = 0; n < 5; n++) { try { await i.decode(); return; } catch { await new Promise(r => setTimeout(r, 400 * (n + 1))); i.src = i.src.replace(/&r=.*|$/, '&r=' + n); } } },
-    fotoGranos = foto('assets/granos.webp?v=21'), fotoCostal = foto('assets/costal.webp?v=21'), fotoCama = foto('assets/cama.webp?v=21');
+    fotoGranos = foto('assets/granos.webp?v=22'), fotoCostal = foto('assets/costal.webp?v=22'), fotoCama = foto('assets/cama.webp?v=22');
   // FONDO: true muestra también la montaña detrás de las letras (versión anterior). Se puede ver sin cambiar nada con ?fondo=1
   const FONDO = new URLSearchParams(location.search).get('fondo') === '1', ico = $('.ico', otra);
   let W, H, dpr, fs, x0, base, anchoL, b, M, P, C, h = [], dx, sy, tope, sitios, total, frac = 0, vuelan = [], ruedan = [], caen = [];

@@ -20,8 +20,8 @@ const LOTE = {
     negocio:  { base: 370, baja: 10, cada: 20, tope: 100 }
   },
 
-  /* Envíos. Local: nosotros entregamos, sin costo desde `gratisDesde` kilos por entrega; con menos se cobra
-     `local` pesos por entrega (null = "por confirmar"). Resto del país: lo cotiza Skydropx (ver _worker.js). */
+  /* Envíos. Local: nosotros entregamos. Desde `gratisDesde` kilos de compra al mes, la primera entrega no tiene costo;
+     cada entrega extra, o cualquiera con menos kilos, cuesta `local` pesos. Resto del país: lo cotiza Skydropx (ver _worker.js). */
   envio: { gratisDesde: 5, local: 150, zonas: { cdmx: 'CDMX y área metropolitana', resto: 'Resto del país' } }
 };
 
@@ -37,10 +37,11 @@ const tazasKg = (tazas, dias) => Math.max(1, Math.min(2000, Math.ceil((+tazas ||
 /* de menos a más entregas: siempre se propone la primera (una sola al mes) y el cliente la cambia si lo necesita */
 const FRECS = { mes: { n: 'Una vez al mes', v: 1 }, quincena: { n: 'Cada quincena', v: 2 }, semana: { n: 'Cada semana', v: 4 }, dos: { n: '2 veces por semana', v: 8 } };
 const envioMes = (kg, frec, zona, cot) => {
-  const min = LOTE.envio.gratisDesde, v = Math.min(FRECS[frec].v, kg), porE = kg / v, caja = Math.ceil(porE), local = zona === 'cdmx', gratis = local && porE >= min;
-  const pu = gratis ? 0 : local ? LOTE.envio.local : cot && cot.kg === caja ? cot.precio : null;
-  return { v, porE, caja, local, gratis, pu, total: pu === null ? null : Math.round(pu * v * 100) / 100, mejor: gratis || !local ? null : Object.keys(FRECS).find(f => kg / FRECS[f].v >= min) || null,
-    d: `${v} ${v === 1 ? 'entrega' : 'entregas'} de ${porE.toLocaleString('es-MX', { maximumFractionDigits: 2 })} kg` };
+  const L = LOTE.envio, v = Math.min(FRECS[frec].v, kg), porE = kg / v, caja = Math.ceil(porE), local = zona === 'cdmx', cobra = local && kg >= L.gratisDesde ? v - 1 : v, gratis = !cobra;
+  const pu = gratis ? 0 : local ? L.local : cot && cot.kg === caja ? cot.precio : null;
+  return { v, porE, caja, local, gratis, pu, cobra, total: pu === null ? null : Math.round(pu * cobra * 100) / 100, junta: local && !gratis && v > 1, // junta: le conviene una sola entrega
+    d: `${v} ${v === 1 ? 'entrega' : 'entregas'} de ${porE.toLocaleString('es-MX', { maximumFractionDigits: 2 })} kg`,
+    nota: !pu ? '' : cobra < v ? `1 sin costo y ${cobra} extra × ${mx(pu)}` : v > 1 ? `${v} × ${mx(pu)}` : '' };
 };
 const envioTxt = e => e.gratis ? 'Sin costo' : e.total === null ? (e.local ? 'Por confirmar' : 'Por cotizar') : mx(e.total);
 /* los dos primeros números del código postal dicen el estado */
