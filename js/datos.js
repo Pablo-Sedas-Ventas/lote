@@ -34,7 +34,8 @@ const ESCALA = LOTE.precios.negocio, ESCALONES = Array.from({ length: ESCALA.top
 const escalon = kg => Math.floor(Math.min(kg, ESCALA.tope) / ESCALA.cada);
 const tazasKg = (tazas, dias) => Math.max(1, Math.min(2000, Math.ceil((+tazas || 0) * (+dias || 0) / 100))); // 100 tazas por kilo
 /* envío del mes: depende de los kilos de cada entrega. `cot` = lo último que cotizó Skydropx { cp, kg, precio, dias, paq } */
-const FRECS = { dos: { n: '2 veces por semana', v: 8 }, semana: { n: 'Cada semana', v: 4 }, quincena: { n: 'Cada quincena', v: 2 }, mes: { n: 'Cada mes', v: 1 } };
+/* de menos a más entregas: siempre se propone la primera (una sola al mes) y el cliente la cambia si lo necesita */
+const FRECS = { mes: { n: 'Una vez al mes', v: 1 }, quincena: { n: 'Cada quincena', v: 2 }, semana: { n: 'Cada semana', v: 4 }, dos: { n: '2 veces por semana', v: 8 } };
 const envioMes = (kg, frec, zona, cot) => {
   const min = LOTE.envio.gratisDesde, v = Math.min(FRECS[frec].v, kg), porE = kg / v, caja = Math.ceil(porE), local = zona === 'cdmx', gratis = local && porE >= min;
   const pu = gratis ? 0 : local ? LOTE.envio.local : cot && cot.kg === caja ? cot.precio : null;

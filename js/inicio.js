@@ -1,5 +1,5 @@
 /* Un solo estado para toda la página: lo que eliges en una sección se refleja en las demás */
-const S = { region: 'Chiapas', linea: 'negocio', pres: 'grano', tos: 'medio', kg: 20, frec: 'quincena', zona: 'cdmx', cot: null };
+const S = { region: 'Chiapas', linea: 'negocio', pres: 'grano', tos: 'medio', kg: 20, frec: 'mes', zona: 'cdmx', cot: null };
 const VALE = { region: REGIONES, linea: Object.keys(LINEAS), pres: ['grano', 'molido'], tos: ['medio', 'intenso'], frec: Object.keys(FRECS), zona: Object.keys(LOTE.envio.zonas) };
 let tocado = false; // ya eligió algo: su cotización lo acompaña arriba y en las otras páginas
 try { const v = JSON.parse(sessionStorage.lote || 'null'), g = v && { ...S, ...v }; if (g && g.kg >= 1 && g.kg <= 2000 && Object.keys(VALE).every(k => VALE[k].includes(g[k]))) { Object.assign(S, g); tocado = true; } } catch (_) {}
@@ -25,7 +25,7 @@ function pinta() {
   previo = { pres: S.pres, tipo };
   $('#tira1').textContent = `Café de ${S.region}`; $('#tira2').textContent = PRES[tipo]; $('#bolsaTxt').textContent = `Café de ${S.region}. ${PRES[tipo]}`;
   $('#miTot').hidden = !tocado; $('#miTot').textContent = mx(total);
-  $('#calc').innerHTML = `<div class="fila"><span>Tu café</span><b>${S.region}. ${PRES[tipo]}</b></div><div class="fila"><span>Volumen</span><b>${S.kg} kg al mes</b></div><div class="fila"><span>Precio por kilo</span><b>${mx(pk)}</b></div><div class="fila"><span>Envío</span><b>${envioTxt(env)}<small>${env.d}</small><small>${env.local || env.pu === null ? LOTE.envio.zonas[S.zona] : 'A ' + estadoDe(S.cot.cp)}</small><a href="#envios">${env.local || env.pu !== null ? 'Cambiar entrega' : 'Cotizar mi envío'}</a></b></div>
+  $('#calc').innerHTML = `<div class="fila"><span>Tu café</span><b>${S.region}. ${PRES[tipo]}</b></div><div class="fila"><span>Volumen</span><b>${S.kg} kg al mes</b></div><div class="fila"><span>Precio por kilo</span><b>${mx(pk)}</b></div><div class="fila"><span>Envío</span><b>${envioTxt(env)}<small>${env.d}</small><small>${env.local || env.pu === null ? LOTE.envio.zonas[S.zona] : 'A ' + estadoDe(S.cot.cp)}</small><a href="#envios">${env.local || env.pu !== null ? 'Cambiar entregas' : 'Cotizar mi envío'}</a></b></div>
     <div class="tot"><span>Total estimado al mes</span><b>${mx(total)}</b></div><p class="nota">${env.total === null ? 'No incluye el envío. ' : ''}En pesos mexicanos, IVA del café por separado. Confirmamos tu total al cotizar.</p>`;
   const q = new URLSearchParams({ linea: S.linea, region: S.region, pres: S.pres, tostado: S.tos, kg: S.kg, frec: S.frec, zona: S.zona });
   $$('[data-cotiza]').forEach(a => a.href = 'cotizar.html?' + q);

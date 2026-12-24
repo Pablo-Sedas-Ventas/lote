@@ -38,7 +38,7 @@ export default {
     if (req.method !== 'GET') return json({ error: 'metodo' }, 405);
     const sitio = req.headers.get('sec-fetch-site'); if (sitio && sitio !== 'same-origin') return json({ error: 'origen' }, 403);
     const cp = u.searchParams.get('cp') || '', kg = +u.searchParams.get('kg'), n = /^\d{5}$/.test(cp) ? +cp.slice(0, 2) : 0, e = ESTADOS.find(x => n >= x[0] && n <= x[1]);
-    if (!e || !Number.isInteger(kg) || kg < 1 || kg > 100) return json({ error: 'datos' }, 400);
+    if (!e || !Number.isInteger(kg) || kg < 1 || kg > 200) return json({ error: 'datos' }, 400);
     if (!['SKYDROPX_ID', 'SKYDROPX_SECRET', 'ORIGEN_CP', 'ORIGEN_ESTADO', 'ORIGEN_CIUDAD', 'ORIGEN_COLONIA'].every(k => env[k])) return json({ error: 'sin configurar' }, 503);
     const cache = caches.default, llave = `${u.origin}/api/envio?cp=${cp}&kg=${kg}`, ya = cache && await cache.match(llave); if (ya) return ya;
     try { const res = json(await cotiza(env, cp, e[2], kg), 200, 'public, max-age=21600'); if (cache) ctx.waitUntil(cache.put(llave, res.clone())); return res; }

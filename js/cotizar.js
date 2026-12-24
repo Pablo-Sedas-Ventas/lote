@@ -7,7 +7,7 @@ const TIPOS_N = ['Cafetería', 'Restaurante', 'Hotel', 'Oficina', 'Panadería', 
 const nuevo = (o = {}) => ({ linea: 'negocio', region: 'Chiapas', pres: 'grano', tostado: 'medio', kg: 10, ...o });
 let cafes = [nuevo({ linea: ok(P.get('linea'), Object.keys(LINEAS), 'negocio'), region: ok(P.get('region'), REGIONES, 'Chiapas'), pres: ok(P.get('pres'), ['grano', 'molido'], 'grano'), tostado: ok(P.get('tostado'), ['medio', 'intenso'], 'medio'), kg: Math.min(2000, Math.max(1, parseInt(P.get('kg')) || 20)) })];
 let tipoN = '', metodo = '';
-$('#frec').innerHTML = Object.entries(FRECS).map(([k, f]) => `<option value="${k}">${f.n}</option>`).join(''); $('#frec').value = ok(P.get('frec'), Object.keys(FRECS), 'quincena');
+$('#frec').innerHTML = Object.entries(FRECS).map(([k, f]) => `<option value="${k}">${f.n}</option>`).join(''); $('#frec').value = ok(P.get('frec'), Object.keys(FRECS), 'mes');
 $('#zona').innerHTML = Object.entries(LOTE.envio.zonas).map(([k, z]) => `<option value="${k}">${z}</option>`).join(''); $('#zona').value = ok(P.get('zona'), Object.keys(LOTE.envio.zonas), 'cdmx');
 ['#frec', '#zona'].forEach(s => $(s).addEventListener('change', () => pinta()));
 let cot = guardado && guardado.cot || null; if (cot && $('#zona').value === 'resto') $('#cp').value = cot.cp;
@@ -123,7 +123,7 @@ async function hazPDF() {
   y += 5; d.setFillColor(...C).rect(m, y, R - m, 18, 'F'); t(c.faltan && c.total ? 'Subtotal estimado al mes' : 'Total estimado al mes', m + 5, y + 8, { b: 1, z: 12 }); t(c.faltan ? 'Las líneas por cotizar se confirman contigo' : 'MXN, IVA del café por separado', m + 5, y + 13.3, { z: 9, c: G }); t(c.total ? mx(c.total) : 'A la medida', R - 5, y + 12, { b: 1, z: 24, c: V, a: 'right' }); y += 28;
   if (val('notas')) { const ls = d.setFontSize(10).splitTextToSize(val('notas'), R - m).slice(0, 8); if (y + ls.length * 4.5 > 205) { pie(); d.addPage(); y = 24; } et('Notas', m, y); d.setFont('helvetica', 'normal').setFontSize(10).setTextColor(...K).text(ls, m, y + 6); y += 12 + ls.length * 4.5; }
   if (y > 208) { pie(); d.addPage(); y = 24; }
-  et('Condiciones', m, y); y += 6; for (const v of ['Precio estimado según el volumen mensual. Tu asesor confirma el precio final.', 'Precios en pesos mexicanos. El IVA se desglosa por separado.', `En CDMX y área metropolitana entregamos 2 veces por semana, sin costo desde ${LOTE.envio.gratisDesde} kg por entrega.`, 'Al resto del país el envío se cobra por entrega, según la tarifa de paquetería del día.', 'Café tostado bajo pedido. Vigencia de 30 días naturales.']) { d.setFillColor(...T).circle(m + 1.2, y - 1.2, .8, 'F'); y += t(v, m + 5, y, { z: 9.5, w: 135 }) + 1.6; }
+  et('Condiciones', m, y); y += 6; for (const v of ['Precio estimado según el volumen mensual. Tu asesor confirma el precio final.', 'Precios en pesos mexicanos. El IVA se desglosa por separado.', `En CDMX y área metropolitana, envío sin costo desde ${LOTE.envio.gratisDesde} kg por entrega.`, 'Al resto del país el envío se cobra por entrega, según la tarifa de paquetería del día.', 'Café tostado bajo pedido. Vigencia de 30 días naturales.']) { d.setFillColor(...T).circle(m + 1.2, y - 1.2, .8, 'F'); y += t(v, m + 5, y, { z: 9.5, w: 135 }) + 1.6; }
   try { const i = await imagen('assets/frida-cafe.png'); d.addImage(i, 'PNG', R - 27, y - 24, 27, 22.4); } catch (_) {}
   pie(); return d;
 }
