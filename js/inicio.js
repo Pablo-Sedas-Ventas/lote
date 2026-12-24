@@ -3,15 +3,6 @@ const S = { region: 'Chiapas', linea: 'negocio', pres: 'grano', tos: 'medio', kg
 const VALE = { region: REGIONES, linea: Object.keys(LINEAS), pres: ['grano', 'molido'], tos: ['medio', 'intenso'] };
 let tocado = false; // ya eligió algo: su cotización lo acompaña arriba y en las otras páginas
 try { const g = JSON.parse(sessionStorage.lote || 'null'); if (g && g.kg >= 1 && g.kg <= 2000 && Object.keys(VALE).every(k => VALE[k].includes(g[k]))) { Object.assign(S, g); tocado = true; } } catch (_) {}
-const TXT = {
-  negocio: ['Oficinas, hoteles de volumen y servicio diario', 'Café consistente, gran rendimiento y el mejor precio.'],
-  servicio: ['Restaurantes, cafeterías y hoteles boutique', 'Café de altura con perfil balanceado y calidad notoria en taza.'],
-  origen: ['Especialidad y menús premium', 'Microlotes trazables y tostados a perfil.']
-};
-const granito = lleno => `<svg viewBox="0 0 24 30" aria-hidden="true"><ellipse cx="12" cy="15" rx="9.5" ry="13" fill="${lleno ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"/>${lleno ? '<path d="M13 3q-6 12 0 24" stroke="rgba(30,27,23,.7)" stroke-width="2.4" fill="none"/>' : ''}</svg>`;
-
-$('[data-lineas-g]').innerHTML = Object.entries(LINEAS).map(([k, l]) => `<button type="button" data-linea="${k}">${l.n}</button>`).join('');
-$('#tres').innerHTML = Object.entries(LINEAS).map(([k, l]) => `<button type="button" class="lin" data-linea="${k}" data-l="${k}"><b>${l.n}</b><span class="nivel">${[1, 2, 3].map(i => granito(i <= l.nivel)).join('')}</span><strong>${TXT[k][0]}</strong><span>${TXT[k][1]}</span></button>`).join('');
 $('#dos').innerHTML = [['grano', 'Grano', 'Para moler al momento y servirlo más fresco.', '<ellipse cx="20" cy="20" rx="12" ry="17" transform="rotate(28 20 20)" fill="currentColor"/><path d="M27 6q-14 11-14 28" stroke="var(--f)" stroke-width="2.6" fill="none"/>'], ['molido', 'Molido', 'Listo para tu cafetera. Dinos cuál usas y ajustamos la molienda.', [[20, 8], [13, 15], [26, 15], [7, 23], [20, 22], [33, 23], [4, 32], [14, 31], [25, 31], [36, 32]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.4" fill="currentColor"/>`).join('')]].map(([k, n, t, i]) => `<button type="button" class="lin" data-pres="${k}"><svg viewBox="0 0 40 40" aria-hidden="true">${i}</svg><b>${n}</b><span>${t}</span></button>`).join('');
 $('#esc').innerHTML = ESCALONES.map((k, i) => `<button type="button" data-rango="${k}" style="--h:${100 - i * 10}%"><b></b><span>${k}${k === ESCALA.tope ? '+' : ''} kg</span></button>`).join('');
 $('#cargas').innerHTML = [10, 38, 66, 94].map(x => `<g class="carga"><rect x="${x}" y="22" width="25" height="56" rx="3" fill="#cda871" stroke="#7a5526"/><path d="M${x} 32v-7q0-3 3-3h19q3 0 3 3v7z" fill="#3b4a2f"/><circle cx="${x + 12.5}" cy="44" r="6" fill="none" stroke="#3b4a2f" stroke-width="1.6"/><path d="M${x + 5} 57h15" stroke="#b5532a" stroke-width="2.4"/></g>`).join('');
@@ -19,20 +10,20 @@ $('#cargas').innerHTML = [10, 38, 66, 94].map(x => `<g class="carga"><rect x="${
 const PRES = { 'grano-medio': 'Grano, tueste medio', 'grano-intenso': 'Grano, tueste intenso', 'molido-medio': 'Molido, tueste medio', 'molido-intenso': 'Molido, tueste intenso' };
 let previo = {};
 function pinta() {
-  const tipo = `${S.pres}-${S.tos}`, L = LINEAS[S.linea], pk = precioKg(S.linea, S.kg), marca = (sel, ok) => $$(sel).forEach(b => b.setAttribute('aria-pressed', ok(b)));
-  marca('[data-pres]', b => b.dataset.pres === S.pres); marca('[data-linea]', b => b.dataset.linea === S.linea);
+  const tipo = `${S.pres}-${S.tos}`, pk = precioKg(S.linea, S.kg), marca = (sel, ok) => $$(sel).forEach(b => b.setAttribute('aria-pressed', ok(b)));
+  marca('[data-pres]', b => b.dataset.pres === S.pres);
   marca('[data-rango]', b => escalon(+b.dataset.rango) === escalon(S.kg));
   $$('[data-rango]').forEach(b => { const p = precioKg(S.linea, +b.dataset.rango); b.firstChild.textContent = p ? mx(p) : ''; });
   $$('[data-kg]').forEach(o => o.textContent = S.kg);
   $$('[data-kilos]').forEach(r => { r.value = S.kg; r.style.setProperty('--p', Math.min(1, (S.kg - 1) / 149) * 100 + '%'); r.setAttribute('aria-valuetext', S.kg + ' kilos al mes'); });
-  if (previo.tipo !== tipo || previo.linea !== S.linea) $('#bolsaViva').innerHTML = bolsa({ tipo, region: S.region, linea: S.linea });
+  if (previo.tipo !== tipo) $('#bolsaViva').innerHTML = bolsa({ tipo, region: S.region });
   if (previo.pres !== S.pres) $('#repisa').innerHTML = VALE.tos.map(t => `<button type="button" data-tos="${t}" aria-label="Tostado ${t}">${bolsa({ tipo: `${S.pres}-${t}`, region: S.region })}<span>${t === 'medio' ? 'Medio' : 'Intenso'}</span></button>`).join('');
   $$('#repisa button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tos === S.tos));
-  previo = { pres: S.pres, tipo, linea: S.linea };
-  $('#tira1').textContent = `${L.n}, ${S.region}`; $('#tira2').textContent = PRES[tipo]; $('#bolsaTxt').textContent = `${L.n}, ${S.region}. ${PRES[tipo]}`;
-  $('#miTot').hidden = !tocado; $('#miTot').textContent = pk ? mx(pk * S.kg) : `${S.kg} kg`;
-  $('#calc').innerHTML = `<div class="fila"><span>Tu café</span><b>${S.region}. ${PRES[tipo]}</b></div><div class="fila"><span>Volumen</span><b>${S.kg} kg al mes</b></div><div class="fila"><span>Precio por kilo</span><b>${pk ? mx(pk) : 'A la medida'}</b></div>
-    <div class="tot">${pk ? `<span>Total estimado al mes</span><b>${mx(pk * S.kg)}</b>` : `<b class="txt">Te damos tu precio por WhatsApp</b>`}</div><p class="nota">${pk ? 'En pesos mexicanos, IVA por separado. Confirmamos tu total al cotizar.' : `La línea ${L.n} se cotiza según su perfil. Arma tu solicitud y te respondemos con el precio.`}</p>`;
+  previo = { pres: S.pres, tipo };
+  $('#tira1').textContent = `Café de ${S.region}`; $('#tira2').textContent = PRES[tipo]; $('#bolsaTxt').textContent = `Café de ${S.region}. ${PRES[tipo]}`;
+  $('#miTot').hidden = !tocado; $('#miTot').textContent = mx(pk * S.kg);
+  $('#calc').innerHTML = `<div class="fila"><span>Tu café</span><b>${S.region}. ${PRES[tipo]}</b></div><div class="fila"><span>Volumen</span><b>${S.kg} kg al mes</b></div><div class="fila"><span>Precio por kilo</span><b>${mx(pk)}</b></div>
+    <div class="tot"><span>Total estimado al mes</span><b>${mx(pk * S.kg)}</b></div><p class="nota">En pesos mexicanos, IVA por separado. Confirmamos tu total al cotizar.</p>`;
   const q = new URLSearchParams({ linea: S.linea, region: S.region, pres: S.pres, tostado: S.tos, kg: S.kg });
   $$('[data-cotiza]').forEach(a => a.href = 'cotizar.html?' + q);
   dispatchEvent(new Event('eleccion'));
@@ -40,7 +31,7 @@ function pinta() {
 const elige = () => { tocado = true; try { sessionStorage.lote = JSON.stringify(S); } catch (_) {} pinta(); };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.pres) S.pres = d.pres; else if (d.tos) S.tos = d.tos; else if (d.linea) S.linea = d.linea; else if (d.rango) S.kg = +d.rango; else return;
+  if (d.pres) S.pres = d.pres; else if (d.tos) S.tos = d.tos; else if (d.rango) S.kg = +d.rango; else return;
   elige();
 });
 $$('[data-kilos]').forEach(r => r.addEventListener('input', () => { S.kg = +r.value; elige(); }));

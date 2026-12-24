@@ -6,11 +6,10 @@ const TIPOS = {
   'molido-intenso': { n: '096', c: '#7c3118', t: 'MOLIDO INTENSO', perfil: 'Tueste intenso', pres: 'Molido' }
 };
 let _bid = 0;
-function bolsa({ tipo = 'grano-medio', region = 'Chiapas', linea = null } = {}) {
+function bolsa({ tipo = 'grano-medio', region = 'Chiapas' } = {}) {
   const b = TIPOS[tipo], id = 'b' + (++_bid), verde = '#3c4a2e', terra = '#b5522b', tinta = '#1e1b17';
   const filas = [['Región', region], ['Altura', ALTURA[region] || 'Café de altura'], ['Perfil', b.perfil], ['Presentación', b.pres], ['Contenido', '1 kg']];
-  if (linea) filas.unshift(['Línea', LINEAS[linea].n]);
-  const paso = linea ? 41 : 47, y0 = linea ? 798 : 802;
+  const paso = 47, y0 = 802;
   const icono = tipo.startsWith('grano')
     ? '<ellipse cx="111" cy="619" rx="13" ry="19" fill="#f2eadd"/><path d="M113 602q-8 17 0 34" fill="none" stroke-width="3.5" stroke="' + b.c + '"/>'
     : [[100, 609], [113, 607], [124, 615], [104, 621], [115, 621], [98, 630], [110, 633], [122, 630]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#f2eadd"/>`).join('');

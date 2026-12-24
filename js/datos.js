@@ -17,17 +17,11 @@ const LOTE = {
      Desde `tope` kilos ya no baja más: 100 kg o más, $320.
      null = "te lo cotizamos" (no se inventa ningún número). */
   precios: {
-    negocio:  { base: 370, baja: 10, cada: 20, tope: 100 },
-    servicio: null,
-    origen:   null
+    negocio:  { base: 370, baja: 10, cada: 20, tope: 100 }
   }
 };
 
-const LINEAS = {
-  negocio:  { n: 'Negocio',  nivel: 1 },
-  servicio: { n: 'Servicio', nivel: 2 },
-  origen:   { n: 'Origen',   nivel: 3 }
-};
+const LINEAS = { negocio: { n: 'Café de Chiapas' } }; // un solo café por ahora
 const REGIONES = ['Chiapas']; // por ahora un solo origen; al agregar otro, la cotización vuelve a preguntar la región
 const ALTURA = { Chiapas: '1,800 m' };
 const precioKg = (linea, kgMes) => { const p = LOTE.precios[linea]; return p ? p.base - p.baja * Math.floor(Math.min(kgMes, p.tope) / p.cada) : null; };
