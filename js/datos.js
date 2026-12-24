@@ -18,6 +18,14 @@ const LOTE = {
      null = "te lo cotizamos" (no se inventa ningún número). */
   precios: {
     negocio:  { base: 370, baja: 10, cada: 20, tope: 100 }
+  },
+
+  /* Envíos: precio (MXN) por cada entrega de menos de `gratisDesde` kilos. Desde ahí no se cobra.
+     null = "por cotizar". `ejemplo: true` avisa en la página que los precios aún no son los reales:
+     cambiarlo a false al poner la lista definitiva. */
+  envio: {
+    gratisDesde: 5, ejemplo: true,
+    zonas: { cdmx: { n: 'CDMX y área metropolitana', precio: 90 }, resto: { n: 'Resto del país', precio: 180 } }
   }
 };
 
@@ -29,6 +37,14 @@ const precioKg = (linea, kgMes) => { const p = LOTE.precios[linea]; return p ? p
 const ESCALA = LOTE.precios.negocio, ESCALONES = Array.from({ length: ESCALA.tope / ESCALA.cada + 1 }, (_, i) => i * ESCALA.cada || 1);
 const escalon = kg => Math.floor(Math.min(kg, ESCALA.tope) / ESCALA.cada);
 const tazasKg = (tazas, dias) => Math.max(1, Math.min(2000, Math.ceil((+tazas || 0) * (+dias || 0) / 100))); // 100 tazas por kilo
+/* envío del mes: depende de los kilos que van en cada entrega */
+const FRECS = { semana: { n: 'Cada semana', v: 4 }, quincena: { n: 'Cada quincena', v: 2 }, mes: { n: 'Cada mes', v: 1 } };
+const envioMes = (kg, frec, zona) => {
+  const min = LOTE.envio.gratisDesde, v = Math.min(FRECS[frec].v, kg), porE = kg / v, gratis = porE >= min, pu = gratis ? 0 : LOTE.envio.zonas[zona].precio;
+  return { v, porE, gratis, pu, total: pu === null ? null : pu * v, mejor: gratis ? null : Object.keys(FRECS).find(f => kg / FRECS[f].v >= min) || null,
+    d: `${v} ${v === 1 ? 'entrega' : 'entregas'} de ${porE.toLocaleString('es-MX', { maximumFractionDigits: 2 })} kg` };
+};
+const envioTxt = e => e.gratis ? 'Sin costo' : e.total === null ? 'Por cotizar' : mx(e.total);
 const mx = n => '$' + n.toLocaleString('es-MX');
 const wa = texto => `https://wa.me/${LOTE.whatsapp}?text=${encodeURIComponent(texto)}`;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];

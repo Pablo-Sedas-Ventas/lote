@@ -7,7 +7,7 @@ img,svg{display:block;max-width:100%}img{height:auto}ul,ol{list-style:none}a{col
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--terra);outline-offset:3px;border-radius:6px}
-.verde :focus-visible,.terra :focus-visible{outline-color:var(--kraft-2)}
+.verde :focus-visible,.en-caja :focus-visible,.terra :focus-visible{outline-color:var(--kraft-2)}
 .salta{position:absolute;left:-999px;z-index:99;background:var(--papel);padding:12px 18px}.salta:focus{left:12px;top:12px}
 h1,h2,h3{font-weight:500;letter-spacing:-.032em;line-height:1.05;text-wrap:balance}
 h2{font-size:clamp(35px,5vw,70px);max-width:15ch}
@@ -175,6 +175,24 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bor
 .nota{font-size:15px;line-height:1.45;margin-bottom:22px;color:#4d4336}
 .res .btn{margin-top:auto}
 
+/* envíos: cinco bolsas y ya no se cobra */
+.fila small{display:block;font-weight:400;font-size:15px;line-height:1.35;color:#4d4336}.fila a{display:inline-block;font-weight:500;font-size:15px;color:var(--terra-2);text-underline-offset:3px;padding:6px 0 2px}
+.envios{background:var(--crema);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,6vw,104px);align-items:center}
+.envios h2{max-width:16ch}.envios .lead{margin-top:20px}
+.envios h3{font-size:19px;font-weight:600;letter-spacing:-.01em;margin:32px 0 12px}
+.zonas{border-top:1px solid rgba(59,74,47,.3)}
+.zonas button{width:100%;min-height:58px;padding:12px 4px;border:0;border-bottom:1px solid rgba(59,74,47,.3);background:none;display:flex;align-items:center;gap:14px;text-align:left;font-size:18px;line-height:1.25}
+.zonas button::before{content:"";box-sizing:border-box;flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--verde);transition:border .2s var(--sale)}
+.zonas button[aria-pressed=true]::before{border:7px solid var(--terra)}.zonas button[aria-pressed=true] span,.zonas b{font-weight:600}
+.zonas b{margin-left:auto;text-align:right;white-space:nowrap}.zonas small{font-weight:400;font-size:15px}
+.en-caja{--pista:rgba(242,234,221,.32);background:var(--verde);color:var(--crema);border-radius:8px;overflow:hidden}
+.en-bolsas{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(4px,.7vw,12px);align-items:end;padding:clamp(28px,3.4vw,52px) clamp(20px,2.8vw,42px) 0;border-bottom:12px solid var(--kraft)}
+.en-bolsas .bolsa{width:100%;height:auto;opacity:.2;transform:translateY(-10px);transition:opacity .3s,transform .4s var(--sale)}.en-bolsas .va{opacity:1;transform:none}
+.en-res{padding:26px clamp(20px,2.8vw,42px) 30px}.en-res>div:first-child{min-height:206px}
+.en-d{color:#e7dfd0}.en-t{font-size:clamp(28px,2.9vw,44px);font-weight:500;letter-spacing:-.032em;line-height:1.08;margin:4px 0 12px}
+.en-res .btn{margin-top:16px}.en-ej{font-size:15px;color:#eba27a;margin-top:12px}
+.en-res .mueve{margin-top:18px;padding-top:18px;border-top:1px solid rgba(242,234,221,.22)}
+
 /* dos formas: una sola barra, café de un lado y máquina del otro */
 #formas{padding-bottom:0}#formas>.lead{margin-top:20px}
 .mancuerna{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:clamp(20px,3vw,40px);--cm:clamp(2.2px,.295vw,5px)}
@@ -216,7 +234,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bor
 .frida img{width:112px}.frida p{max-width:52ch;font-size:16px}.frida strong{font-size:20px;color:#272247;display:block;letter-spacing:-.01em}
 
 /* contacto: redactar el mensaje, sobre el café */
-.contacto{background:linear-gradient(rgba(24,12,5,.34),rgba(24,12,5,.34)),#2a170c url(../assets/cama.webp?v=15) center/cover;padding:clamp(56px,8vw,120px) var(--lado)}
+.contacto{background:linear-gradient(rgba(24,12,5,.34),rgba(24,12,5,.34)),#2a170c url(../assets/cama.webp?v=16) center/cover;padding:clamp(56px,8vw,120px) var(--lado)}
 .msj{max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);background:var(--papel);border-radius:8px;overflow:hidden;box-shadow:0 30px 70px -18px rgba(0,0,0,.65)}
 .m-form{padding:clamp(28px,4vw,60px)}
 .m-form h2{font-size:clamp(34px,3.9vw,58px);color:var(--verde)}
@@ -257,7 +275,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bor
  .menu{display:block}.nav li a{font-weight:500}
 .nav .btn{margin-left:auto}.nav{gap:12px}
  .msj{grid-template-columns:minmax(0,1fr)}.pie-g{grid-template-columns:repeat(3,minmax(0,1fr))}.pie-m{grid-column:1/-1}
- .quien,.porque,.pr-grid,.iguala{grid-template-columns:minmax(0,1fr)}.porque h2{position:static}
+ .quien,.porque,.pr-grid,.iguala,.envios{grid-template-columns:minmax(0,1fr)}.porque h2{position:static}
 }
 @media(max-width:760px){
  .hero{min-height:560px;max-height:860px}
@@ -273,6 +291,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bor
  .grupo button{padding:8px 13px;flex:1}
  .esc{gap:5px;height:230px}.esc button{padding:11px 0}.esc b{font-size:15px}.esc span{font-size:12.5px;letter-spacing:-.04em}
  .res .grupo{align-self:stretch}
+ .zonas small{display:block}.en-res>div:first-child{min-height:236px}
  .mancuerna{grid-template-columns:minmax(0,1fr);--cm:2.9px}.forma+.forma{padding-top:46px}.mancuerna .forma+.forma{--cm:min(2.9px,calc(100vw/164))}.mancuerna::before{display:none}.f-esc{margin:0 calc(var(--lado)*-1)}.f-esc::after{content:"";position:absolute;left:0;right:0;top:100%;height:18px;background:linear-gradient(#d9b985,var(--kraft) 40%,#94652f);box-shadow:0 12px 16px -6px rgba(10,14,6,.45)}.f-txt,.f-maq{padding:56px var(--lado) 46px;margin:0 calc(var(--lado)*-1)}
  .ruta{display:grid;grid-template-columns:74px 1fr}.camino{height:auto;border:0;border-right:2px solid var(--verde);margin-right:22px}
  .camion{width:96px;left:-14px;bottom:auto;top:calc(var(--r)*(100% - 60px))}

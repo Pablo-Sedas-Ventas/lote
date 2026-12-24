@@ -1,37 +1,50 @@
 /* Un solo estado para toda la página: lo que eliges en una sección se refleja en las demás */
-const S = { region: 'Chiapas', linea: 'negocio', pres: 'grano', tos: 'medio', kg: 20 };
-const VALE = { region: REGIONES, linea: Object.keys(LINEAS), pres: ['grano', 'molido'], tos: ['medio', 'intenso'] };
+const S = { region: 'Chiapas', linea: 'negocio', pres: 'grano', tos: 'medio', kg: 20, frec: 'quincena', zona: 'cdmx' };
+const VALE = { region: REGIONES, linea: Object.keys(LINEAS), pres: ['grano', 'molido'], tos: ['medio', 'intenso'], frec: Object.keys(FRECS), zona: Object.keys(LOTE.envio.zonas) };
 let tocado = false; // ya eligió algo: su cotización lo acompaña arriba y en las otras páginas
-try { const g = JSON.parse(sessionStorage.lote || 'null'); if (g && g.kg >= 1 && g.kg <= 2000 && Object.keys(VALE).every(k => VALE[k].includes(g[k]))) { Object.assign(S, g); tocado = true; } } catch (_) {}
+try { const v = JSON.parse(sessionStorage.lote || 'null'), g = v && { ...S, ...v }; if (g && g.kg >= 1 && g.kg <= 2000 && Object.keys(VALE).every(k => VALE[k].includes(g[k]))) { Object.assign(S, g); tocado = true; } } catch (_) {}
 $('#dos').innerHTML = [['grano', 'Grano', 'Para moler al momento y servirlo más fresco.', '<ellipse cx="20" cy="20" rx="12" ry="17" transform="rotate(28 20 20)" fill="currentColor"/><path d="M27 6q-14 11-14 28" stroke="var(--f)" stroke-width="2.6" fill="none"/>'], ['molido', 'Molido', 'Listo para tu cafetera. Dinos cuál usas y ajustamos la molienda.', [[20, 8], [13, 15], [26, 15], [7, 23], [20, 22], [33, 23], [4, 32], [14, 31], [25, 31], [36, 32]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.4" fill="currentColor"/>`).join('')]].map(([k, n, t, i]) => `<button type="button" class="lin" data-pres="${k}"><svg viewBox="0 0 40 40" aria-hidden="true">${i}</svg><b>${n}</b><span>${t}</span></button>`).join('');
 $('#esc').innerHTML = ESCALONES.map((k, i) => `<button type="button" data-rango="${k}" style="--h:${100 - i * 10}%"><b></b><span>${k}${k === ESCALA.tope ? '+' : ''} kg</span></button>`).join('');
 $('#cargas').innerHTML = [10, 38, 66, 94].map(x => `<g class="carga"><rect x="${x}" y="22" width="25" height="56" rx="3" fill="#cda871" stroke="#7a5526"/><path d="M${x} 32v-7q0-3 3-3h19q3 0 3 3v7z" fill="#3b4a2f"/><circle cx="${x + 12.5}" cy="44" r="6" fill="none" stroke="#3b4a2f" stroke-width="1.6"/><path d="M${x + 5} 57h15" stroke="#b5532a" stroke-width="2.4"/></g>`).join('');
 
+$('#zonas').innerHTML = Object.entries(LOTE.envio.zonas).map(([k, z]) => `<button type="button" data-zona="${k}"><span>${z.n}</span><b></b></button>`).join('');
+$('#frecs').innerHTML = Object.entries(FRECS).map(([k, f]) => `<button type="button" class="chip" data-frec="${k}">${f.n}</button>`).join('');
+
 const PRES = { 'grano-medio': 'Grano, tueste medio', 'grano-intenso': 'Grano, tueste intenso', 'molido-medio': 'Molido, tueste medio', 'molido-intenso': 'Molido, tueste intenso' };
 let previo = {};
 function pinta() {
-  const tipo = `${S.pres}-${S.tos}`, pk = precioKg(S.linea, S.kg), marca = (sel, ok) => $$(sel).forEach(b => b.setAttribute('aria-pressed', ok(b)));
+  const tipo = `${S.pres}-${S.tos}`, pk = precioKg(S.linea, S.kg), env = envioMes(S.kg, S.frec, S.zona), total = pk * S.kg + (env.total || 0), marca = (sel, ok) => $$(sel).forEach(b => b.setAttribute('aria-pressed', ok(b)));
   marca('[data-pres]', b => b.dataset.pres === S.pres);
   marca('[data-rango]', b => escalon(+b.dataset.rango) === escalon(S.kg));
   $$('[data-rango]').forEach(b => { const p = precioKg(S.linea, +b.dataset.rango); b.firstChild.textContent = p ? mx(p) : ''; });
   $$('[data-kg]').forEach(o => o.textContent = S.kg);
   $$('[data-kilos]').forEach(r => { r.value = S.kg; r.style.setProperty('--p', Math.min(1, (S.kg - 1) / 149) * 100 + '%'); r.setAttribute('aria-valuetext', S.kg + ' kilos al mes'); });
-  if (previo.tipo !== tipo) $('#bolsaViva').innerHTML = bolsa({ tipo, region: S.region });
+  if (previo.tipo !== tipo) { $('#bolsaViva').innerHTML = bolsa({ tipo, region: S.region }); $('#enBolsas').innerHTML = Array.from({ length: LOTE.envio.gratisDesde }, () => bolsa({ tipo, region: S.region })).join(''); }
+  pintaEnvio(env, marca);
   if (previo.pres !== S.pres) $('#repisa').innerHTML = VALE.tos.map(t => `<button type="button" data-tos="${t}" aria-label="Tostado ${t}">${bolsa({ tipo: `${S.pres}-${t}`, region: S.region })}<span>${t === 'medio' ? 'Medio' : 'Intenso'}</span></button>`).join('');
   $$('#repisa button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tos === S.tos));
   previo = { pres: S.pres, tipo };
   $('#tira1').textContent = `Café de ${S.region}`; $('#tira2').textContent = PRES[tipo]; $('#bolsaTxt').textContent = `Café de ${S.region}. ${PRES[tipo]}`;
-  $('#miTot').hidden = !tocado; $('#miTot').textContent = mx(pk * S.kg);
-  $('#calc').innerHTML = `<div class="fila"><span>Tu café</span><b>${S.region}. ${PRES[tipo]}</b></div><div class="fila"><span>Volumen</span><b>${S.kg} kg al mes</b></div><div class="fila"><span>Precio por kilo</span><b>${mx(pk)}</b></div>
-    <div class="tot"><span>Total estimado al mes</span><b>${mx(pk * S.kg)}</b></div><p class="nota">En pesos mexicanos, IVA por separado. Confirmamos tu total al cotizar.</p>`;
-  const q = new URLSearchParams({ linea: S.linea, region: S.region, pres: S.pres, tostado: S.tos, kg: S.kg });
+  $('#miTot').hidden = !tocado; $('#miTot').textContent = mx(total);
+  $('#calc').innerHTML = `<div class="fila"><span>Tu café</span><b>${S.region}. ${PRES[tipo]}</b></div><div class="fila"><span>Volumen</span><b>${S.kg} kg al mes</b></div><div class="fila"><span>Precio por kilo</span><b>${mx(pk)}</b></div><div class="fila"><span>Envío</span><b>${envioTxt(env)}<small>${env.d}${env.gratis ? '' : ', ' + LOTE.envio.zonas[S.zona].n}</small><a href="#envios">Cambiar entrega</a></b></div>
+    <div class="tot"><span>Total estimado al mes</span><b>${mx(total)}</b></div><p class="nota">${env.total === null ? 'No incluye el envío. ' : ''}En pesos mexicanos, IVA por separado. Confirmamos tu total al cotizar.</p>`;
+  const q = new URLSearchParams({ linea: S.linea, region: S.region, pres: S.pres, tostado: S.tos, kg: S.kg, frec: S.frec, zona: S.zona });
   $$('[data-cotiza]').forEach(a => a.href = 'cotizar.html?' + q);
   dispatchEvent(new Event('eleccion'));
+}
+/* envíos: las bolsas se llenan con los kilos de cada entrega; con cinco, no se cobra */
+function pintaEnvio(e, marca) {
+  const min = LOTE.envio.gratisDesde, ej = LOTE.envio.ejemplo ? '<p class="en-ej">Precios de envío de ejemplo</p>' : '';
+  marca('[data-zona]', b => b.dataset.zona === S.zona); marca('#frecs [data-frec]', b => b.dataset.frec === S.frec);
+  $$('[data-zona]').forEach(b => { const p = LOTE.envio.zonas[b.dataset.zona].precio, t = p === null ? 'Por cotizar' : mx(p); b.lastChild.innerHTML = e.gratis ? 'Sin costo' : `${t}${p === null ? '' : ' <small>por entrega</small>'}`; });
+  $$('#enBolsas .bolsa').forEach((b, i) => b.classList.toggle('va', i < Math.floor(e.porE)));
+  $('#enRes').innerHTML = `<p class="en-d">${e.d}</p><p class="en-t">${e.gratis ? 'Envío sin costo' : e.total === null ? 'Envío por cotizar' : `${mx(e.total)} de envío al mes`}</p>` +
+    (e.gratis ? '<p>Ya está así en tu cotización.</p>' : e.mejor ? `<p>Si te surtimos ${FRECS[e.mejor].n.toLowerCase()}, juntas ${min} kg o más y no pagas envío.</p><button type="button" class="btn claro" data-frec="${e.mejor}">Surtir ${FRECS[e.mejor].n.toLowerCase()}</button>` : `<p>Con ${min - S.kg} kg más al mes, en una sola entrega, no pagas envío.</p>`) + (e.gratis ? '' : ej);
 }
 const elige = () => { tocado = true; try { sessionStorage.lote = JSON.stringify(S); } catch (_) {} pinta(); };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.pres) S.pres = d.pres; else if (d.tos) S.tos = d.tos; else if (d.rango) S.kg = +d.rango; else return;
+  if (d.pres) S.pres = d.pres; else if (d.tos) S.tos = d.tos; else if (d.rango) S.kg = +d.rango; else if (d.zona) S.zona = d.zona; else if (d.frec) S.frec = d.frec; else return;
   elige();
 });
 $$('[data-kilos]').forEach(r => r.addEventListener('input', () => { S.kg = +r.value; elige(); }));
@@ -73,7 +86,7 @@ $('#selloVivo').innerHTML = sello('024', 'CHIAPAS');
   $('#igKg').addEventListener('blur', () => setTimeout(pon)); addEventListener('eleccion', pon); pon();
 })();
 
-/* el camión avanza/* el camión avanza con el scroll y carga una bolsa en cada paso */
+/* el camión avanza con el scroll y carga una bolsa en cada paso */
 const ruta = $('#ruta'), pasos = $$('.pasos li'), cargas = $$('.carga');
 function avanza() {
   const r = ruta.getBoundingClientRect(), h = innerHeight, cel = innerWidth <= 760;

@@ -1,12 +1,16 @@
 const P = new URLSearchParams(location.search), ok = (v, l, d) => l.includes(v) ? v : d;
 // lo que ya eligió en la portada, aunque llegue por el catálogo
 let guardado = null; try { guardado = JSON.parse(sessionStorage.lote || 'null'); } catch (_) {}
-if (guardado && !P.has('kg')) for (const [a, b] of [['linea', 'linea'], ['region', 'region'], ['pres', 'pres'], ['tostado', 'tos'], ['kg', 'kg']]) P.set(a, guardado[b]);
+if (guardado && !P.has('kg')) for (const [a, b] of [['linea', 'linea'], ['region', 'region'], ['pres', 'pres'], ['tostado', 'tos'], ['kg', 'kg'], ['frec', 'frec'], ['zona', 'zona']]) P.set(a, guardado[b]);
 const yaElegido = P.has('kg');
 const TIPOS_N = ['Cafetería', 'Restaurante', 'Hotel', 'Oficina', 'Panadería', 'Otro'], METODOS = ['Espresso', 'Máquina automática', 'Goteo o filtro', 'Prensa francesa', 'Otro'];
 const nuevo = (o = {}) => ({ linea: 'negocio', region: 'Chiapas', pres: 'grano', tostado: 'medio', kg: 10, ...o });
 let cafes = [nuevo({ linea: ok(P.get('linea'), Object.keys(LINEAS), 'negocio'), region: ok(P.get('region'), REGIONES, 'Chiapas'), pres: ok(P.get('pres'), ['grano', 'molido'], 'grano'), tostado: ok(P.get('tostado'), ['medio', 'intenso'], 'medio'), kg: Math.min(2000, Math.max(1, parseInt(P.get('kg')) || 20)) })];
 let tipoN = '', metodo = '';
+$('#frec').innerHTML = Object.entries(FRECS).map(([k, f]) => `<option value="${k}">${f.n}</option>`).join(''); $('#frec').value = ok(P.get('frec'), Object.keys(FRECS), 'quincena');
+$('#zona').innerHTML = Object.entries(LOTE.envio.zonas).map(([k, z]) => `<option value="${k}">${z.n}</option>`).join(''); $('#zona').value = ok(P.get('zona'), Object.keys(LOTE.envio.zonas), 'cdmx');
+['#frec', '#zona'].forEach(s => $(s).addEventListener('change', () => pinta()));
+const zonaTxt = () => LOTE.envio.zonas[$('#zona').value].n, frecTxt = () => FRECS[$('#frec').value].n.toLowerCase();
 const hoy = new Date(), dd = n => String(n).padStart(2, '0'), vence = new Date(hoy.getTime() + 30 * 864e5);
 const fecha = d => d.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
 const folio = `LOTE-${String(hoy.getFullYear()).slice(2)}${dd(hoy.getMonth() + 1)}${dd(hoy.getDate())}-${Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, '0')}`;
@@ -46,13 +50,16 @@ $('#usaKg').onclick = () => { abre(true); ponKg(0, kgTazas()); $('#cafes').scrol
 /* el precio por kilo depende de todos los kilos del mes */
 function cuenta() {
   const kg = cafes.reduce((s, c) => s + c.kg, 0), l = cafes.map(c => { const pu = precioKg(c.linea, kg); return { ...c, pu, sub: pu && pu * c.kg, n: LINEAS[c.linea].n, d: `${c.pres === 'grano' ? 'Grano' : 'Molido'}, tueste ${c.tostado}` }; });
-  return { kg, l, total: l.reduce((s, x) => s + (x.sub || 0), 0), faltan: l.filter(x => !x.pu).length };
+  const env = envioMes(kg, $('#frec').value, $('#zona').value);
+  return { kg, l, env, total: l.reduce((s, x) => s + (x.sub || 0), 0) + (env.total || 0), faltan: l.filter(x => !x.pu).length + (env.total === null ? 1 : 0) };
 }
 function pinta() {
   const c = cuenta(), f = cafes[0], prox = (Math.floor(c.kg / ESCALA.cada) + 1) * ESCALA.cada;
   $$('.kg-f [type=range]').forEach(r => r.style.setProperty('--p', (r.value - 1) / 149 * 100 + '%'));
   $('#hSello').innerHTML = sello(TIPOS[`${f.pres}-${f.tostado}`].n, f.region.toUpperCase());
   $('#hLineas').innerHTML = c.l.map(x => `<div class="l-item"><span>${x.n}<small>${x.d}</small><small>${x.kg} kg${x.pu ? ' × ' + mx(x.pu) : ''}</small></span><b>${x.pu ? mx(x.sub) : 'Por cotizar'}</b></div>`).join('') +
+    `<div class="l-item"><span>Envío<small>${zonaTxt()}</small><small>${c.env.d}${c.env.pu ? ' × ' + mx(c.env.pu) : ''}</small>${LOTE.envio.ejemplo && !c.env.gratis ? '<small>Precio de ejemplo</small>' : ''}</span><b>${envioTxt(c.env)}</b></div>` +
+    (c.env.mejor ? `<p class="ahorro">Si te surtimos ${FRECS[c.env.mejor].n.toLowerCase()}, no pagas envío.</p>` : '') +
     `<div class="h-tot"><span>${c.faltan && c.total ? 'Subtotal' : 'Total estimado'}<br>${c.kg} kg al mes</span>${c.total ? `<b>${mx(c.total)}</b>` : '<b class="txt">Te lo cotizamos<br>a la medida</b>'}</div>` +
     (c.total && !c.faltan && prox <= ESCALA.tope && prox - c.kg <= 10 ? `<p class="ahorro">Con ${prox - c.kg} kg más, tu kilo baja a ${mx(precioKg('negocio', prox))}.</p>` : '');
 
@@ -74,8 +81,8 @@ function valida() {
 $('#form').addEventListener('input', e => { if (e.target.classList.contains('mal')) { e.target.classList.remove('mal'); e.target.removeAttribute('aria-invalid'); $('#aviso').textContent = ''; } });
 const totalTxt = c => c.total ? `${mx(c.total)} MXN${c.faltan ? ' + líneas por cotizar' : ''}` : 'por cotizar';
 function mensaje() {
-  const c = cuenta(); return [`Hola Pablo, armé esta cotización en la página de Lote (${folio}):`, '', ...c.l.map(x => `• ${x.n}, ${x.d}: ${x.kg} kg${x.pu ? ` × ${mx(x.pu)} = ${mx(x.sub)}` : ' (por cotizar)'}`), `Total estimado al mes, IVA por separado: ${totalTxt(c)}`, '',
-    `Negocio: ${val('negocio')}${tipoN ? ` (${tipoN})` : ''}`, metodo && `Preparación: ${metodo}`, `Entrega: ${val('frec').toLowerCase()}`, `Contacto: ${val('nombre')}, ${tel10()}`, val('correo') && `Correo: ${val('correo')}`, `Zona: ${val('ciudad')}, CP ${val('cp')}`, $('#maquina').checked && `También quiero cotizar: ${eqTxt}.`, val('notas') && `Notas: ${val('notas')}`].filter(x => x !== false && x !== undefined && (x !== '' || true)).filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
+  const c = cuenta(); return [`Hola Pablo, armé esta cotización en la página de Lote (${folio}):`, '', ...c.l.map(x => `• ${x.n}, ${x.d}: ${x.kg} kg${x.pu ? ` × ${mx(x.pu)} = ${mx(x.sub)}` : ' (por cotizar)'}`), `• Envío a ${zonaTxt()}, ${c.env.d}: ${envioTxt(c.env).toLowerCase()}`, `Total estimado al mes, IVA por separado: ${totalTxt(c)}`, '',
+    `Negocio: ${val('negocio')}${tipoN ? ` (${tipoN})` : ''}`, metodo && `Preparación: ${metodo}`, `Entrega: ${frecTxt()}`, `Contacto: ${val('nombre')}, ${tel10()}`, val('correo') && `Correo: ${val('correo')}`, `Zona: ${val('ciudad')}, CP ${val('cp')}`, $('#maquina').checked && `También quiero cotizar: ${eqTxt}.`, val('notas') && `Notas: ${val('notas')}`].filter(x => x !== false && x !== undefined && (x !== '' || true)).filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
 }
 $('#form').addEventListener('submit', e => { e.preventDefault(); if (valida()) window.open(wa(mensaje()), '_blank', 'noopener'); });
 
@@ -97,15 +104,16 @@ async function hazPDF() {
   // datos
   let y = 64; const x2 = 112; et('Cliente', m, y); et('Operación', x2, y); let a = y + 6, b = y + 6;
   a += t(val('negocio'), m, a, { b: 1, z: 12, w: 84 }) + 1; for (const v of [val('nombre'), `Tel. ${tel10()}`, val('correo'), `${val('ciudad')}, CP ${val('cp')}`]) if (v) a += t(v, m, a, { w: 84 }) + .8;
-  for (const v of [tipoN && `Negocio: ${tipoN}`, metodo && `Preparación: ${metodo}`, `Volumen: ${c.kg} kg al mes`, `Entrega: ${val('frec').toLowerCase()}`, $('#maquina').checked && `También solicita: ${eqTxt}`]) if (v) b += t(v, x2, b, { w: R - x2 }) + .8;
+  for (const v of [tipoN && `Negocio: ${tipoN}`, metodo && `Preparación: ${metodo}`, `Volumen: ${c.kg} kg al mes`, `Entrega: ${frecTxt()}`, $('#maquina').checked && `También solicita: ${eqTxt}`]) if (v) b += t(v, x2, b, { w: R - x2 }) + .8;
   // tabla
   y = Math.max(a, b) + 7; d.setFillColor(...V).rect(m, y, R - m, 9, 'F'); const cx = [m + 3, 132, 162, R - 3], th = { b: 1, z: 9.5, c: C };
   t('Café', cx[0], y + 6, th); t('Kilos al mes', cx[1], y + 6, { ...th, a: 'right' }); t('Precio por kilo', cx[2], y + 6, { ...th, a: 'right' }); t('Importe', cx[3], y + 6, { ...th, a: 'right' }); y += 9;
   for (const l of c.l) { t(l.n, cx[0], y + 6, { b: 1, z: 11 }); t(`${l.d}, bolsa de 1 kg`, cx[0], y + 11, { z: 9, c: G }); t(`${l.kg}`, cx[1], y + 8, { a: 'right', z: 11 }); t(l.pu ? mx(l.pu) : 'Por cotizar', cx[2], y + 8, { a: 'right', z: 11 }); t(l.pu ? mx(l.sub) : 'Por cotizar', cx[3], y + 8, { a: 'right', b: 1, z: 11 }); y += 14.5; d.setDrawColor(200, 180, 140).setLineWidth(.25).line(m, y, R, y); }
+  t('Envío', cx[0], y + 6, { b: 1, z: 11 }); t(`${zonaTxt()}, ${c.env.d}`, cx[0], y + 11, { z: 9, c: G }); if (c.env.pu) t(mx(c.env.pu), cx[2], y + 8, { a: 'right', z: 11 }); t(envioTxt(c.env), cx[3], y + 8, { a: 'right', b: 1, z: 11 }); y += 14.5; d.line(m, y, R, y);
   y += 5; d.setFillColor(...C).rect(m, y, R - m, 18, 'F'); t(c.faltan && c.total ? 'Subtotal estimado al mes' : 'Total estimado al mes', m + 5, y + 8, { b: 1, z: 12 }); t(c.faltan ? 'Las líneas por cotizar se confirman contigo' : 'MXN, IVA por separado', m + 5, y + 13.3, { z: 9, c: G }); t(c.total ? mx(c.total) : 'A la medida', R - 5, y + 12, { b: 1, z: 24, c: V, a: 'right' }); y += 28;
   if (val('notas')) { const ls = d.setFontSize(10).splitTextToSize(val('notas'), R - m).slice(0, 8); if (y + ls.length * 4.5 > 205) { pie(); d.addPage(); y = 24; } et('Notas', m, y); d.setFont('helvetica', 'normal').setFontSize(10).setTextColor(...K).text(ls, m, y + 6); y += 12 + ls.length * 4.5; }
   if (y > 208) { pie(); d.addPage(); y = 24; }
-  et('Condiciones', m, y); y += 6; for (const v of ['Precio estimado según el volumen mensual. Tu asesor confirma el precio final.', 'Precios en pesos mexicanos. El IVA se desglosa por separado.', 'Entrega sin costo en CDMX y área metropolitana. Al resto del país el envío se cotiza aparte.', 'Café tostado bajo pedido. Vigencia de 30 días naturales.']) { d.setFillColor(...T).circle(m + 1.2, y - 1.2, .8, 'F'); y += t(v, m + 5, y, { z: 9.5, w: 135 }) + 1.6; }
+  et('Condiciones', m, y); y += 6; for (const v of ['Precio estimado según el volumen mensual. Tu asesor confirma el precio final.', 'Precios en pesos mexicanos. El IVA se desglosa por separado.', `Envío sin costo desde ${LOTE.envio.gratisDesde} kg por entrega. Con menos kilos se cobra por entrega, según la zona.`, 'Café tostado bajo pedido. Vigencia de 30 días naturales.']) { d.setFillColor(...T).circle(m + 1.2, y - 1.2, .8, 'F'); y += t(v, m + 5, y, { z: 9.5, w: 135 }) + 1.6; }
   try { const i = await imagen('assets/frida-cafe.png'); d.addImage(i, 'PNG', R - 27, y - 24, 27, 22.4); } catch (_) {}
   pie(); return d;
 }

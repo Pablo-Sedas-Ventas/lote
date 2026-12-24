@@ -23,7 +23,7 @@
 .l-item{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid rgba(107,82,48,.35)}.l-item small{display:block;font-size:14.5px;color:#4d4336}.l-item b{text-align:right}
 .h-tot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 0 4px}.h-tot b{font-size:clamp(32px,3vw,42px);letter-spacing:-.03em;line-height:1}
 .h-tot b.txt{font-size:22px;letter-spacing:-.01em;text-align:right}
-.ahorro{font-size:15px;color:var(--verde);font-weight:600}
+.ahorro{margin-top:10px;font-size:15px;color:var(--verde);font-weight:600}
 .aviso{color:#a3260f;font-weight:600;font-size:15px;min-height:1.6em;margin:8px 0}
 .hoja-c .btn{width:100%;margin-bottom:10px}.hoja-c .nota{margin:8px 0 0}
 @media(max-width:1020px){.c-grid{grid-template-columns:minmax(0,1fr)}.hoja-c{position:static;max-height:none}.volver{margin-left:auto}}
