@@ -18,7 +18,7 @@ document.addEventListener('click', async e => {
   if (e.target.id !== 'cotEnv') return; const cp = $('#cp').value.trim(), kg = cuenta().env.caja, av = $('#aviso'); av.textContent = '';
   if (!estadoDe(cp)) { av.textContent = 'Escribe tu código postal en el paso 3 para cotizar el envío.'; $('#cp').focus(); return; }
   e.target.disabled = true; e.target.textContent = 'Cotizando';
-  try { cot = await cotizaEnvio(cp, kg); } catch (_) { av.innerHTML = `No pudimos cotizar el envío en línea. <a href="${waEnvio(cp, kg)}" target="_blank" rel="noopener">Pídelo por WhatsApp</a>`; }
+  try { cot = await cotizaEnvio(cp, kg); const c = cot; cotizaMas(c).then(m => { if (m && cot === c) { c.mas = m; pinta(); } }); } catch (_) { av.innerHTML = `No pudimos cotizar el envío en línea. <a href="${waEnvio(cp, kg)}" target="_blank" rel="noopener">Pídelo por WhatsApp</a>`; }
   pinta();
 });
 const zonaTxt = () => $('#zona').value === 'resto' && estadoDe($('#cp').value.trim()) || LOTE.envio.zonas[$('#zona').value], frecTxt = () => FRECS[$('#frec').value].n.toLowerCase();
@@ -69,8 +69,9 @@ function pinta() {
   $$('.kg-f [type=range]').forEach(r => r.style.setProperty('--p', (r.value - 1) / 149 * 100 + '%'));
   $('#hSello').innerHTML = sello(TIPOS[`${f.pres}-${f.tostado}`].n, f.region.toUpperCase());
   $('#hLineas').innerHTML = c.l.map(x => `<div class="l-item"><span>${x.n}<small>${x.d}</small><small>${x.kg} kg${x.pu ? ' × ' + mx(x.pu) : ''}</small></span><b>${x.pu ? mx(x.sub) : 'Por cotizar'}</b></div>`).join('') +
-    `<div class="l-item"><span>Envío<small>${zonaTxt()}</small><small>${c.env.d}${!c.env.local && c.env.cajas > 1 ? `, en ${c.env.cajas} cajas` : ''}</small>${c.env.nota ? `<small>${c.env.nota}</small>` : ''}${c.env.pu && cot && !c.env.local && cot.paq ? `<small>Por ${cot.paq}</small>` : ''}</span><b>${envioTxt(c.env)}</b></div>` +
+    `<div class="l-item"><span>Envío<small>${zonaTxt()}</small><small>${c.env.d}${!c.env.local ? `, en ${c.env.cajas.txt}` : ''}</small>${c.env.nota ? `<small>${c.env.nota}</small>` : ''}${c.env.pu && cot && !c.env.local && cot.paq ? `<small>Por ${cot.paq}</small>` : ''}</span><b>${envioTxt(c.env)}</b></div>` +
     (!c.env.local && c.env.pu === null ? '<button type="button" class="btn linea" id="cotEnv">Cotizar mi envío</button>' : '') +
+    (!c.env.local && c.env.pu !== null && cot.mas ? `<p class="ahorro">${masTxt(cot, c.env.v)}</p>` : '') +
     (c.env.junta ? `<p class="ahorro">En una sola entrega al mes${c.kg >= LOTE.envio.gratisDesde ? ' no pagas envío' : `, el envío baja a ${mx(c.env.pu)}`}.</p>` : '') +
     `<div class="h-tot"><span>${c.faltan && c.total ? 'Subtotal' : 'Total estimado'}<br>${c.kg} kg al mes</span>${c.total ? `<b>${mx(c.total)}</b>` : '<b class="txt">Te lo cotizamos<br>a la medida</b>'}</div>` +
     (c.total && !c.faltan && prox <= ESCALA.tope && prox - c.kg <= 10 ? `<p class="ahorro">Con ${prox - c.kg} kg más, tu kilo baja a ${mx(precioKg('negocio', prox))}.</p>` : '');

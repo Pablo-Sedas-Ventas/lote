@@ -9,6 +9,15 @@ $('#cargas').innerHTML = [10, 38, 66, 94].map(x => `<g class="carga"><rect x="${
 
 $('#frecs').innerHTML = Object.entries(FRECS).map(([k, f]) => `<button type="button" class="chip" data-frec="${k}">${f.n}</button>`).join('');
 
+const CAJAS = [9, 18, 27, 36];
+$('#porCaja').innerHTML = CAJAS.map(k => `<button type="button" class="chip" data-caja="${k}">${cajasDe(k).txt.replace(/^1 c/, 'C')}<small>${k} kg</small></button>`).join('');
+/* dibujo de las cajas de una entrega, a escala: grande de 60 × 36, chica de 30 × 26 */
+const caja = (x, y, w, h, n) => `<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="2" fill="#cda871"/><path d="M0 ${h * .17}h${w}" stroke="#a9824c" stroke-width="1"/><rect x="${w / 2 - 5}" width="10" height="${h * .3}" fill="#e3c999"/><text x="${w / 2}" y="${h * .66}" text-anchor="middle" font-family="Arimo,Arial,sans-serif" font-weight="700" font-size="${h * .27}" fill="#3b4a2f">LOTE</text><path d="M${w / 2 - h * .36} ${h * .72}h${h * .72}" stroke="#b5532a" stroke-width="1.6"/><text x="${w / 2}" y="${h * .9}" text-anchor="middle" font-family="Hanken Grotesk,Arial,sans-serif" font-weight="600" font-size="8" fill="#1e1b17">${n} bolsas</text></g>`;
+const dibujaCajas = ({ g, c }) => {
+  const f = g > 6 ? 3 : g > 2 ? 2 : 1, col = Math.ceil(g / f), w = col * 124 + c * 64 - 4, W = Math.max(270, w), H = Math.max(104, f * 74), x0 = (W - w) / 2;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax meet">${Array.from({ length: g }, (_, i) => caja(x0 + Math.floor(i / f) * 124, H - 72 - i % f * 74, 120, 72, 18)).join('')}${c ? caja(x0 + col * 124, H - 52, 60, 52, 9) : ''}</svg>`;
+};
+
 const PRES = { 'grano-medio': 'Grano, tueste medio', 'grano-intenso': 'Grano, tueste intenso', 'molido-medio': 'Molido, tueste medio', 'molido-intenso': 'Molido, tueste intenso' };
 let previo = {};
 function pinta() {
@@ -37,10 +46,11 @@ function pintaEnvio(e, marca) {
   $$('[data-zona]').forEach(b => { const on = b.dataset.zona === S.zona; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
   $('#panCdmx').hidden = !e.local; $('#panResto').hidden = e.local; marca('#frecs [data-frec]', b => b.dataset.frec === S.frec);
   $$('#enBolsas .bolsa').forEach((b, i) => b.classList.toggle('va', i < Math.floor(e.porE)));
-  let t, x;
+  $('.en-esc').classList.toggle('por-caja', !e.local); $('#enCajas').innerHTML = dibujaCajas(e.cajas); marca('#porCaja [data-caja]', b => +b.dataset.caja === e.porE);
+  let t, x; const mas = !e.local && e.pu !== null && S.cot.mas;
   if (!e.local) {
     t = e.pu === null ? 'Cotiza tu envío' : `${mx(e.pu)} por entrega`;
-    x = e.pu === null ? `<p>${S.cot ? 'Cambiaste los kilos. Vuelve a cotizar para ver el precio nuevo.' : 'Escribe tu código postal y te damos el precio de cada entrega.'}</p>` : `<p>A ${estadoDe(S.cot.cp)}, CP ${S.cot.cp}${S.cot.paq ? ', por ' + S.cot.paq : ''}.${S.cot.dias ? ` Llega en ${S.cot.dias} ${S.cot.dias === 1 ? 'día' : 'días'}.` : ''} ${e.v > 1 ? `Son ${mx(e.total)} al mes. ` : ''}${e.cajas > 1 ? `Va en ${e.cajas} cajas de hasta ${LOTE.envio.porCaja} kg.` : 'Va en una caja.'}</p><a class="btn claro" data-cotiza="entrega">Poner mi dirección</a>`;
+    x = e.pu === null ? `<p>${S.cot ? 'Cambiaste los kilos. Vuelve a cotizar para ver el precio nuevo.' : 'Escribe tu código postal y te damos el precio de cada entrega.'}</p>` : `<p>A ${estadoDe(S.cot.cp)}, CP ${S.cot.cp}${S.cot.paq ? ', por ' + S.cot.paq : ''}.${S.cot.dias ? ` Llega en ${S.cot.dias} ${S.cot.dias === 1 ? 'día' : 'días'}.` : ''} ${e.v > 1 ? `Son ${mx(e.total)} al mes. ` : ''}Va en ${e.cajas.txt}.</p>${mas ? `<div class="en-mas"><p>${masTxt(S.cot, e.v)}</p><button type="button" class="btn claro" data-completa="1">Subir a ${mas.kg} kg${e.v > 1 ? ' por entrega' : ''}</button></div>` : ''}<a class="btn ${mas ? 'linea-c' : 'claro'}" data-cotiza="entrega">Poner mi dirección</a>`;
   } else {
     t = e.gratis ? 'Envío sin costo' : e.total === null ? 'Envío por confirmar' : `${mx(e.total)} de envío al mes`;
     x = e.gratis ? '<p>Ya está así en tu cotización.</p>' : e.junta ? `<p>${S.kg >= min ? `La primera va sin costo y cada entrega extra cuesta ${mx(e.pu)}. En una sola, no pagas envío.` : `Son ${mx(e.pu)} por entrega. En una sola, pagas ${mx(e.pu)} al mes.`}</p><button type="button" class="btn claro" data-frec="mes">Recibir todo en una entrega</button>` : `<p>Con ${min - S.kg} kg más al mes, en una sola entrega, no pagas envío.</p>`;
@@ -53,19 +63,29 @@ if (S.cot) $('#enCp').value = S.cot.cp;
 $('#enMas').open = S.frec !== 'mes';
 $('#calc').addEventListener('click', e => { if (e.target.closest('a[href="#envios"]')) $('#enMas').open = true; });
 $('#enCp').addEventListener('input', () => { const i = $('#enCp'); i.value = i.value.replace(/\D/g, ''); i.removeAttribute('aria-invalid'); $('#enMsj').textContent = estadoDe(i.value); });
-$('#panResto').addEventListener('submit', async ev => {
-  ev.preventDefault(); const cp = $('#enCp').value, m = $('#enMsj'), b = $('#enBtn'), est = estadoDe(cp), kg = envioMes(S.kg, S.frec, 'resto').caja;
-  if (!est) { m.textContent = 'Escribe un código postal de 5 dígitos.'; $('#enCp').setAttribute('aria-invalid', 'true'); $('#enCp').focus(); return; }
-  if (est === 'Ciudad de México') { S.zona = 'cdmx'; elige(); $('#tabCdmx').focus(); return; } // ahí entregamos nosotros
-  b.disabled = true; b.textContent = 'Cotizando'; m.textContent = `Buscando la mejor tarifa a ${est}.`;
-  try { S.cot = await cotizaEnvio(cp, kg); m.textContent = est; elige(); }
-  catch (_) { m.innerHTML = `No pudimos cotizar en línea a ${est}. <a href="${waEnvio(cp, kg)}" target="_blank" rel="noopener">Pide tu precio por WhatsApp</a>`; }
-  b.disabled = false; b.textContent = 'Cotizar mi envío';
+const cotizable = () => { const e = estadoDe($('#enCp').value); return e && e !== 'Ciudad de México'; };
+$('#panResto').addEventListener('submit', ev => {
+  ev.preventDefault(); const cp = $('#enCp').value, est = estadoDe(cp);
+  if (!est) { $('#enMsj').textContent = 'Escribe un código postal de 5 dígitos.'; $('#enCp').setAttribute('aria-invalid', 'true'); $('#enCp').focus(); return; }
+  if (!cotizable()) { S.zona = 'cdmx'; elige(); $('#tabCdmx').focus(); return; } // ahí entregamos nosotros
+  cotiza();
 });
+let turno = 0; // si cambia de caja mientras se cotiza, solo cuenta lo último
+async function cotiza() {
+  const cp = $('#enCp').value, m = $('#enMsj'), b = $('#enBtn'), est = estadoDe(cp), kg = envioMes(S.kg, S.frec, 'resto').caja, yo = ++turno;
+  b.disabled = true; b.textContent = 'Cotizando'; m.textContent = `Buscando la mejor tarifa a ${est}.`;
+  try { const c = await cotizaEnvio(cp, kg); if (yo !== turno) return; S.cot = c; m.textContent = est; elige(); sugiere(); }
+  catch (_) { if (yo !== turno) return; m.innerHTML = `No pudimos cotizar en línea a ${est}. <a href="${waEnvio(cp, kg)}" target="_blank" rel="noopener">Pide tu precio por WhatsApp</a>`; }
+  b.disabled = false; b.textContent = 'Cotizar mi envío';
+}
+async function sugiere() { const c = S.cot, m = await cotizaMas(c); if (m && S.cot === c) { c.mas = m; elige(); } }
 const elige = () => { tocado = true; try { sessionStorage.lote = JSON.stringify(S); } catch (_) {} pinta(); };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.pres) S.pres = d.pres; else if (d.tos) S.tos = d.tos; else if (d.rango) S.kg = +d.rango; else if (d.zona) S.zona = d.zona; else if (d.frec) S.frec = d.frec; else return;
+  if (d.pres) S.pres = d.pres; else if (d.tos) S.tos = d.tos; else if (d.rango) S.kg = +d.rango; else if (d.zona) S.zona = d.zona; else if (d.frec) S.frec = d.frec;
+  else if (d.caja) { S.kg = d.caja * FRECS[S.frec].v; elige(); if (cotizable()) cotiza(); return; }
+  else if (d.completa) { const { mas } = S.cot; S.kg = mas.kg * FRECS[S.frec].v; S.cot = mas; elige(); sugiere(); return; }
+  else return;
   elige();
 });
 $$('[data-kilos]').forEach(r => r.addEventListener('input', () => { S.kg = +r.value; elige(); }));

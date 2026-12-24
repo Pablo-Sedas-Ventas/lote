@@ -12,13 +12,13 @@
 <meta property="og:title" content="Lote. Tu café, a tu medida.">
 <meta property="og:description" content="Café 100% mexicano de mayoreo. Calcula tus kilos y descarga tu cotización.">
 <meta property="og:url" content="https://lotecafe.pages.dev/">
-<meta property="og:image" content="https://lotecafe.pages.dev/assets/compartir.jpg?v=26">
+<meta property="og:image" content="https://lotecafe.pages.dev/assets/compartir.jpg?v=27">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icono.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/costal.webp?v=26"><link rel="preload" as="image" href="assets/granos.webp?v=26"><link rel="preload" as="image" href="assets/cama.webp?v=26">
-<link rel="stylesheet" href="css/lote.css?v=26">
+<link rel="preload" as="image" href="assets/costal.webp?v=27"><link rel="preload" as="image" href="assets/granos.webp?v=27"><link rel="preload" as="image" href="assets/cama.webp?v=27">
+<link rel="stylesheet" href="css/lote.css?v=27">
 </head>
 <body>
 <a class="salta" href="#contenido">Ir al contenido</a>
@@ -38,7 +38,7 @@
 <main id="contenido">
 <header class="hero" id="inicio">
   <div class="stage"><canvas id="tolva" role="img" aria-label="LOTE: un costal llena las letras con granos de café"></canvas><div id="selloHero"></div></div>
-  <div class="cuenta"><span id="pista">Mueve el costal</span><button id="otroLote" type="button" hidden><img class="ico" src="assets/costal.webp?v=26" width="420" height="567" alt="">Llenar otro lote</button></div>
+  <div class="cuenta"><span id="pista">Mueve el costal</span><button id="otroLote" type="button" hidden><img class="ico" src="assets/costal.webp?v=27" width="420" height="567" alt="">Llenar otro lote</button></div>
   <div class="pie-hero">
     <div><h1>Tu café, a tu medida.</h1><p class="h-que">Café 100% mexicano por volumen, para negocios.</p><p>Hoteles, restaurantes, cafeterías y oficinas. Lote chico o grande, con la misma calidad.</p></div>
     <div class="acciones"><a class="btn terra-b" href="#decides">Armar mi cotización</a></div>
@@ -123,12 +123,14 @@
       <label class="campo" for="enCp">Tu código postal</label>
       <div class="en-cp"><input id="enCp" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="44100" aria-describedby="enMsj"><button class="btn terra-b" id="enBtn">Cotizar mi envío</button></div>
       <p id="enMsj" aria-live="polite"></p>
+      <p class="en-et" id="enPor">Pide por caja, o los kilos que necesites</p>
+      <div class="chips" id="porCaja" role="group" aria-labelledby="enPor"></div>
     </form>
     <details class="mas" id="enMas"><summary id="enF">¿Necesitas más de una entrega?</summary>
     <div class="chips" id="frecs" role="group" aria-labelledby="enF"></div></details>
   </div>
   <div class="en-caja">
-    <div class="en-bolsas" id="enBolsas" aria-hidden="true"></div>
+    <div class="en-esc" aria-hidden="true"><div class="en-bolsas" id="enBolsas"></div><div class="en-cajas" id="enCajas"></div></div>
     <div class="en-res"><div id="enRes" aria-live="polite"></div></div>
   </div>
 </section>
@@ -228,6 +230,6 @@
   </div>
   <p class="pie-f"><span>© 2026 Lote, una marca de Frida Café</span><span>Hecho en México</span></p>
 </footer>
-<script src="js/datos.js?v=26"></script><script src="js/bolsa.js?v=26"></script><script src="js/hero.js?v=26"></script><script src="js/inicio.js?v=26"></script>
+<script src="js/datos.js?v=27"></script><script src="js/bolsa.js?v=27"></script><script src="js/hero.js?v=27"></script><script src="js/inicio.js?v=27"></script>
 </body>
 </html>
