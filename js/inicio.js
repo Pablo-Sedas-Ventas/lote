@@ -104,15 +104,27 @@ $('#selloVivo').innerHTML = sello('024', 'CHIAPAS');
   $('#igKg').addEventListener('blur', () => setTimeout(pon)); addEventListener('eleccion', pon); pon();
 })();
 
-/* el camión avanza con el scroll y carga una bolsa en cada paso */
-const ruta = $('#ruta'), pasos = $$('.pasos li'), cargas = $$('.carga');
-function avanza() {
-  const r = ruta.getBoundingClientRect(), h = innerHeight, cel = innerWidth <= 760;
-  const p = QUIETO ? 1 : Math.max(0, Math.min(1, cel ? (h * .55 - r.top) / r.height : (h * .8 - r.top) / (h * .55)));
-  ruta.style.setProperty('--r', p); pasos.forEach((l, i) => { const on = p >= i * .29 + .03; l.classList.toggle('on', on); cargas[i].classList.toggle('on', on); });
-}
-let pide = 0; const agenda = () => { if (!pide) pide = requestAnimationFrame(() => { pide = 0; avanza(); }); };
-addEventListener('scroll', agenda, { passive: true }); addEventListener('resize', agenda); avanza();
+/* el camión avanza con el scroll. En computadora va de lado a lado; en celular baja de frente por la línea,
+   se traga la bolsa que espera en cada paso y se mete debajo de la siguiente sección.
+   Se mueve solo cuando la persona desliza, así que también funciona con "Reducir movimiento" (sin la inercia). */
+(() => {
+  const ruta = $('#ruta'), camino = $('.camino'), camion = $('.camion'), pasos = $$('.pasos li'), cargas = $$('.carga');
+  const esperan = pasos.map(() => { const d = document.createElement('i'); d.className = 'espera-b'; d.innerHTML = '<svg viewBox="0 0 27 58"><rect x="1" y="1" width="25" height="56" rx="3" fill="#cda871" stroke="#7a5526"/><path d="M1 11V4q0-3 3-3h19q3 0 3 3v7z" fill="#3b4a2f"/><circle cx="13.5" cy="23" r="6" fill="none" stroke="#3b4a2f" stroke-width="1.6"/><path d="M6 36h15" stroke="#b5532a" stroke-width="2.4"/></svg>'; camino.append(d); return d; });
+  const tope = n => Math.max(0, Math.min(1, n));
+  let y = null, raf = 0;
+  const marca = (i, on, k) => { pasos[i].classList.toggle('on', on); esperan[i].classList.toggle('ya', on); cargas[k].classList.toggle('on', on); };
+  function avanza() {
+    raf = 0; const h = innerHeight;
+    if (innerWidth > 760) { y = null; const p = tope((h * .8 - ruta.getBoundingClientRect().top) / (h * .55)); ruta.style.setProperty('--r', p); pasos.forEach((l, i) => marca(i, p >= i * .29 + .03, i)); return; }
+    const L = camino.offsetHeight, largo = camion.clientWidth, p = tope((h * .35 - camino.getBoundingClientRect().top) / Math.max(L * .4, L - h * .35)), meta = L * p * (.7 + .3 * p);
+    y = y === null || QUIETO || Math.abs(meta - y) < .4 ? meta : y + (meta - y) * .2;
+    ruta.style.setProperty('--y', y.toFixed(1) + 'px');
+    pasos.forEach((l, i) => { const b = l.offsetTop + 50; esperan[i].style.top = b + 'px'; marca(i, y + largo >= b + 14, 3 - i); });
+    if (y !== meta) agenda();
+  }
+  const agenda = () => { if (!raf) raf = requestAnimationFrame(avanza); };
+  addEventListener('scroll', agenda, { passive: true }); addEventListener('resize', agenda); avanza();
+})();
 
 /* las bolsas que comparten barra con las máquinas */
 $('#bolsasF').innerHTML = ['grano-intenso', 'grano-medio', 'molido-medio'].map(tipo => bolsa({ tipo })).join('');
