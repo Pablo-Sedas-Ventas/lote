@@ -6,7 +6,7 @@
   const FUENTE = 'Arimo, Arial, sans-serif', DURA = 9, NG = 12, foto = s => { const i = new Image(); i.src = s; return i; }, 
     // si una foto falla por mala señal, la vuelve a pedir
     lista = async i => { for (let n = 0; n < 5; n++) { try { await i.decode(); return; } catch { await new Promise(r => setTimeout(r, 400 * (n + 1))); i.src = i.src.replace(/&r=.*|$/, '&r=' + n); } } },
-    fotoGranos = foto('assets/granos.webp?v=10'), fotoCostal = foto('assets/costal.webp?v=10'), fotoCama = foto('assets/cama.webp?v=10');
+    fotoGranos = foto('assets/granos.webp?v=11'), fotoCostal = foto('assets/costal.webp?v=11'), fotoCama = foto('assets/cama.webp?v=11');
   // FONDO: true muestra también la montaña detrás de las letras (versión anterior). Se puede ver sin cambiar nada con ?fondo=1
   const FONDO = new URLSearchParams(location.search).get('fondo') === '1', ico = $('.ico', otra);
   let W, H, dpr, fs, x0, base, anchoL, b, M, P, C, h = [], dx, sy, tope, sitios, total, frac = 0, vuelan = [], ruedan = [], caen = [];
@@ -96,7 +96,7 @@
   function marca() {
     const kg = frac > .994 ? 100 : Math.min(99, Math.round(frac * 100)); kgEl.textContent = kg; hero.style.setProperty('--lleno', kg / 100);
     const pk = precioKg('negocio', Math.max(1, kg));
-    tierEl.textContent = kg < 1 || !pk ? 'Se está llenando tu lote' : `${kg >= 100 ? 'Lote completo' : 'Tu precio baja'}: ${mx(pk)} por kilo`;
+    tierEl.textContent = kg < 1 || !pk ? 'Entre más kilos, mejor precio' : `Tu precio sería ${mx(pk)} por kilo`;
   }
   function suelta(lx, ly) {
     vuelan.push({ x: lx, y: ly, y0: ly, vx: fs * (.1 + (Math.random() + Math.random() - 1) * .3), vy: fs * .15, g: Math.random() * NG | 0, a: Math.random() * 6, va: (Math.random() - .5) * 9, r: Math.random() * 6, vr: 5 + Math.random() * 7 });
