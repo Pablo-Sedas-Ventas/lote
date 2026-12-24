@@ -1,4 +1,8 @@
 const P = new URLSearchParams(location.search), ok = (v, l, d) => l.includes(v) ? v : d;
+// lo que ya eligió en la portada, aunque llegue por el catálogo
+let guardado = null; try { guardado = JSON.parse(sessionStorage.lote || 'null'); } catch (_) {}
+if (guardado && !P.has('kg')) for (const [a, b] of [['linea', 'linea'], ['region', 'region'], ['pres', 'pres'], ['tostado', 'tos'], ['kg', 'kg']]) P.set(a, guardado[b]);
+const yaElegido = P.has('kg');
 const TIPOS_N = ['Cafetería', 'Restaurante', 'Hotel', 'Oficina', 'Panadería', 'Otro'], METODOS = ['Espresso', 'Máquina automática', 'Goteo o filtro', 'Prensa francesa', 'Otro'];
 const nuevo = (o = {}) => ({ linea: 'negocio', region: 'Chiapas', pres: 'grano', tostado: 'medio', kg: 10, ...o });
 let cafes = [nuevo({ linea: ok(P.get('linea'), Object.keys(LINEAS), 'negocio'), region: ok(P.get('region'), REGIONES, 'Chiapas'), pres: ok(P.get('pres'), ['grano', 'molido'], 'grano'), tostado: ok(P.get('tostado'), ['medio', 'intenso'], 'medio'), kg: Math.min(2000, Math.max(1, parseInt(P.get('kg')) || 20)) })];
@@ -27,12 +31,17 @@ function ponKg(i, v, origen) {
 $('#cafes').addEventListener('input', e => { const i = +e.target.closest('.cafe').dataset.i, k = e.target.dataset.c; if (k) { cafes[i][k] = e.target.value; pinta(); } else if (e.target.value) ponKg(i, e.target.value, e.target); });
 $('#cafes').addEventListener('change', e => { if (e.target.type === 'number') ponKg(+e.target.closest('.cafe').dataset.i, e.target.value); });
 $('#cafes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const i = +b.closest('.cafe').dataset.i; if (b.dataset.d) ponKg(i, cafes[i].kg + +b.dataset.d); else { cafes.splice(i, 1); dibuja(); $('#mas').focus(); } });
-$('#mas').onclick = () => { cafes.push(nuevo()); dibuja(); $(`.cafe[data-i="${cafes.length - 1}"] select`).focus(); };
+$('#mas').onclick = () => { abre(true); cafes.push(nuevo()); dibuja(); $(`.cafe[data-i="${cafes.length - 1}"] select`).focus(); };
+
+/* si el café ya viene elegido, no se vuelve a preguntar */
+const abre = v => { $('#elegido').hidden = v; $('#cafes').hidden = !v; };
+if (yaElegido) { abre(false); $('#cTit').textContent = 'Tu cotización, casi lista'; $('#cLead').textContent = 'Tu café ya está elegido. Solo faltan tus datos para ponerlos en el PDF.'; $('#cambia').closest('.paso').querySelector('legend').lastChild.textContent = 'Tu café'; }
+$('#cambia').onclick = () => { abre(true); $('#cafes select').focus(); };
 
 /* tazas → kilos (100 tazas por kilo) */
 const kgTazas = () => Math.max(1, Math.min(2000, Math.ceil((+$('#tz').value || 0) * (+$('#dm').value || 0) / 100)));
 const pintaTz = () => $('#tzKg').textContent = kgTazas() + ' kg'; ['#tz', '#dm'].forEach(s => $(s).addEventListener('input', pintaTz)); pintaTz();
-$('#usaKg').onclick = () => { ponKg(0, kgTazas()); $('#cafes').scrollIntoView({ behavior: QUIETO ? 'auto' : 'smooth', block: 'center' }); };
+$('#usaKg').onclick = () => { abre(true); ponKg(0, kgTazas()); $('#cafes').scrollIntoView({ behavior: QUIETO ? 'auto' : 'smooth', block: 'center' }); };
 
 /* el precio por kilo depende de todos los kilos del mes */
 function cuenta() {
@@ -47,6 +56,7 @@ function pinta() {
     `<div class="h-tot"><span>${c.faltan && c.total ? 'Subtotal' : 'Total estimado'}<br>${c.kg} kg al mes</span>${c.total ? `<b>${mx(c.total)}</b>` : '<b class="txt">Te lo cotizamos<br>a la medida</b>'}</div>` +
     (c.total && !c.faltan && prox <= ESCALA.tope && prox - c.kg <= 10 ? `<p class="ahorro">Con ${prox - c.kg} kg más, tu kilo baja a ${mx(precioKg('negocio', prox))}.</p>` : '');
 
+  $('#elegidoTxt').textContent = `Línea ${LINEAS[f.linea].n}, ${f.region}. ${f.pres === 'grano' ? 'Grano' : 'Molido'}, tueste ${f.tostado}. ${f.kg} kg al mes.`;
   $('#bKg').textContent = `${c.kg} kg al mes`; $('#bTot').textContent = c.total ? mx(c.total) + (c.faltan ? ' +' : '') : 'Ver cotización';
 }
 new IntersectionObserver(([e]) => $('#barra').classList.toggle('fuera', e.isIntersecting || e.boundingClientRect.top < 0)).observe($('#hoja'));

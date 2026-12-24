@@ -12,27 +12,26 @@
 <meta property="og:title" content="Lote. Tu café, a tu medida.">
 <meta property="og:description" content="Café 100% mexicano de mayoreo. Calcula tus kilos y descarga tu cotización.">
 <meta property="og:url" content="https://lotecafe.pages.dev/">
-<meta property="og:image" content="https://lotecafe.pages.dev/assets/compartir.jpg?v=11">
+<meta property="og:image" content="https://lotecafe.pages.dev/assets/compartir.jpg?v=12">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icono.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/costal.webp?v=11"><link rel="preload" as="image" href="assets/granos.webp?v=11"><link rel="preload" as="image" href="assets/cama.webp?v=11">
-<link rel="stylesheet" href="css/lote.css?v=11">
+<link rel="preload" as="image" href="assets/costal.webp?v=12"><link rel="preload" as="image" href="assets/granos.webp?v=12"><link rel="preload" as="image" href="assets/cama.webp?v=12">
+<link rel="stylesheet" href="css/lote.css?v=12">
 </head>
 <body>
 <a class="salta" href="#contenido">Ir al contenido</a>
 <nav class="nav" id="nav" aria-label="Principal">
   <a class="marca" href="#inicio" aria-label="Lote, ir al inicio">LOTE</a>
   <ul>
-    <li><a href="#decides">Tú decides</a></li>
-    <li><a href="#lineas">Líneas</a></li>
+    <li><a href="#decides">Arma tu café</a></li>
     <li><a href="#precio">Precio</a></li>
     <li><a href="#formas">Mayoreo y máquinas</a></li>
     <li><a href="catalogo.html">Catálogo</a></li>
     <li><a href="#contacto">Contacto</a></li>
   </ul>
-  <a class="btn claro" href="cotizar.html">Cotizar</a>
+  <a class="btn terra-b mi-cot oculto" id="miCot" href="#cotizacion"><span>Mi cotización</span><b id="miTot" hidden></b></a>
   <button class="menu" id="menu" aria-label="Menú" aria-expanded="false"><i></i><i></i></button>
 </nav>
 
@@ -40,10 +39,10 @@
 <header class="hero" id="inicio">
   <div class="stage"><canvas id="tolva" role="img" aria-label="LOTE: un costal llena las letras con granos de café"></canvas><div id="selloHero"></div></div>
   <div class="regla"><i></i></div>
-  <div class="cuenta"><span><b><span id="kg">0</span> kg al mes</b> <span id="kgTier">Entre más kilos, mejor precio</span></span><span id="pista">Mueve el costal</span><button id="otroLote" type="button" hidden><img class="ico" src="assets/costal.webp?v=11" width="420" height="567" alt="">Llenar otro lote</button></div>
+  <div class="cuenta"><span><b><span id="kg">0</span> kg al mes</b> <span id="kgTier">Entre más kilos, mejor precio</span></span><span id="pista">Mueve el costal</span><button id="otroLote" type="button" hidden><img class="ico" src="assets/costal.webp?v=12" width="420" height="567" alt="">Llenar otro lote</button></div>
   <div class="pie-hero">
     <div><h1>Tu café, a tu medida.</h1><p>Café 100% mexicano por volumen para hoteles, restaurantes, cafeterías y oficinas. Lote chico o grande, con la misma calidad.</p></div>
-    <div class="acciones"><a class="btn" href="cotizar.html">Armar mi cotización</a><a class="btn linea" href="#precio">Calcular mis kilos</a></div>
+    <div class="acciones"><a class="btn terra-b" href="#decides">Armar mi cotización</a></div>
   </div>
 </header>
 
@@ -55,54 +54,37 @@
   </div>
   <div class="origen-vivo">
     <div id="selloVivo"></div>
-    <div class="chips" data-regiones role="group" aria-label="Regiones de origen"></div>
-    <p class="regiones-p">Cuatro regiones de origen. Escoge una y así sale en tu sello.</p>
+    <p class="regiones-p">Cuatro regiones de origen: Chiapas, Oaxaca, Puebla y Nayarit. Cada lote lleva la suya en el sello.</p>
   </div>
 </section>
 
 <section class="sec verde decides" id="decides">
   <h2>Cuatro cosas que decides tú</h2>
-  <p class="lead">Muévele aquí mismo: la bolsa cambia con cada decisión y al final te llevas tu precio.</p>
+  <p class="lead">Elige tres y ve cómo cambia tu bolsa. Con la cuarta, tus kilos, sale tu precio y te llevas tu cotización.</p>
   <div class="dec-grid">
     <div class="dec-bolsa"><div id="bolsaViva"></div><p id="bolsaTxt" aria-live="polite"></p></div>
     <div class="dec-lista">
       <div class="tira" aria-hidden="true"><span id="tira1"></span><span id="tira2"></span></div>
-      <article class="dec"><h3><span>Origen</span>100% mexicano</h3>
-        <p>De Chiapas, Oaxaca, Puebla y Nayarit, trazable por origen y no genérico. Es café de altura seleccionado en cada cosecha, con una historia que le puedes contar a tu cliente.</p>
+      <article class="dec" id="lineas"><h3><span>1. Calidad</span>La línea para tu negocio</h3>
+        <p>Del blend de rendimiento a microlotes de especialidad. Escoge según lo que sirves y a quién se lo sirves.</p>
+        <div class="tres" id="tres" role="group" aria-label="Elige la línea"></div></article>
+      <article class="dec"><h3><span>2. Origen</span>100% mexicano</h3>
+        <p>Café de altura, trazable por región y seleccionado en cada cosecha, con una historia que le puedes contar a tu cliente.</p>
         <div class="chips" data-regiones role="group" aria-label="Elige la región"></div></article>
-      <article class="dec"><h3><span>Volumen</span>Lotes a tu medida</h3>
-        <p>Chicos o grandes, con la misma seriedad. Empieza con lo que consumes hoy y sube cuando tu operación crezca. ¿Cuántos kilos usas al mes?</p>
-        <div class="kilos"><output data-kg></output> kg al mes</div>
-        <input type="range" data-kilos min="1" max="150" aria-label="Kilos al mes"></article>
-      <article class="dec"><h3><span>Calidad</span>La que tú elijas</h3>
-        <p>Del blend de rendimiento a microlotes de especialidad. Tú escoges la línea según lo que sirves y a quién se lo sirves.</p>
-        <div class="chips" data-lineas role="group" aria-label="Elige la línea"></div></article>
-      <article class="dec"><h3><span>Precio</span>El que necesitas</h3>
-        <p>Pagas por la calidad que tu operación pide, sin sorpresas. Entre más kilos al mes, mejor precio por kilo.</p>
-        <div class="precio-vivo" id="precioVivo" aria-live="polite"></div>
-        <a class="btn claro" data-cotiza href="cotizar.html">Cotizar este café</a></article>
+      <article class="dec" id="presentaciones"><h3><span>3. Presentación</span>Grano o molido, tostado a tu perfil</h3>
+        <p>Cada bolsa lleva su ficha: región, altura, perfil, presentación y contenido.</p>
+        <div class="repisa" id="repisa" role="group" aria-label="Elige presentación y tostado"></div></article>
     </div>
   </div>
 </section>
 
-<section class="sec lineas" id="lineas">
-  <h2>Tres líneas, una para cada tipo de negocio</h2>
-  <div class="tres" id="tres"></div>
-</section>
-
-<section class="sec pres" id="presentaciones">
-  <div class="pres-top"><div><h2>Grano o molido, tostado a tu perfil</h2><p class="lead">Cada bolsa lleva su ficha: región, altura, perfil, presentación y contenido. La trazabilidad se ve.</p></div>
-  <div class="interr"><div class="grupo" role="group" aria-label="Presentación"><button data-pres="grano">Grano</button><button data-pres="molido">Molido</button></div><div class="grupo" role="group" aria-label="Tostado"><button data-tos="medio">Medio</button><button data-tos="intenso">Intenso</button></div></div></div>
-  <div class="repisa" id="repisa"></div>
-</section>
-
 <section class="sec precio" id="precio">
-  <h2>Precio a la medida de tu volumen</h2>
+  <h2><span class="n-paso">4. Volumen</span>Precio a la medida de tu volumen</h2>
   <p class="lead">Cada 20 kilos más al mes, tu kilo baja $10. Desde 100 kg queda en <span data-p="bajo">$320</span>, nuestro mejor precio.</p>
   <div class="pr-grid">
     <div><div class="esc" id="esc" role="group" aria-label="Precio por kilo según tus kilos al mes"></div><p class="esc-n">Precio por kilo a partir de esos kilos al mes. Con 100 kg o más, el kilo queda en <span data-p="bajo">$320</span>.</p>
       <div class="mueve"><label for="kgPrecio">Kilos al mes</label><div class="kilos"><output data-kg></output> kg</div><input id="kgPrecio" type="range" data-kilos min="1" max="150"></div></div>
-    <div class="res"><h3>Tu cálculo</h3>
+    <div class="res" id="cotizacion"><h3>Tu cotización</h3>
       <div class="grupo" data-lineas-g role="group" aria-label="Línea"></div>
       <div id="calc" aria-live="polite"></div>
       <a class="btn terra-b" data-cotiza href="cotizar.html">Hacer mi cotización en PDF</a></div>
@@ -114,9 +96,9 @@
   <p class="lead">Van de la mano: el café que sirves y la máquina que lo prepara, con el mismo proveedor. Toma uno o los dos.</p>
   <div class="mancuerna">
     <article class="forma"><div class="f-esc bolsas" id="bolsasF" aria-hidden="true"></div>
-      <div class="f-txt terra f-cafe"><h3>Café de mayoreo</h3><ul><li>De <span data-p="alto">$370</span> a <span data-p="bajo">$320</span> por kilo, según tu volumen</li><li>Grano o molido, tostado a tu perfil</li><li>Entrega programada</li></ul><div class="acciones"><a class="btn claro" data-cotiza href="cotizar.html">Cotizar café</a><a class="btn linea" href="#precio">Ver precios</a></div></div></article>
+      <div class="f-txt terra f-cafe"><h3>Café de mayoreo</h3><ul><li>De <span data-p="alto">$370</span> a <span data-p="bajo">$320</span> por kilo, según tu volumen</li><li>Grano o molido, tostado a tu perfil</li><li>Entrega programada</li></ul></div></article>
     <article class="forma"><div class="f-esc" aria-hidden="true"><img src="assets/maquinas/geniale2v.webp" width="455" height="354" alt="" loading="lazy" style="--a:55"><img src="assets/maquinas/anfim.webp" width="198" height="476" alt="" loading="lazy" style="--a:58"><img src="assets/maquinas/kreatouch.webp" width="333" height="582" alt="" loading="lazy" style="--a:75"></div>
-      <div class="f-txt f-maq"><h3>Máquinas en renta o venta</h3><ul><li>Espresso, molinos, superautomáticas y vending</li><li>Renta o comodato con soporte, mantenimiento y café</li><li>Sin gran inversión inicial, o cómprala</li></ul><div class="acciones"><a class="btn" href="cotizar.html?maquina=1">Cotizar máquina</a><a class="btn linea" href="catalogo.html">Ver catálogo</a></div></div></article>
+      <div class="f-txt f-maq"><h3>Máquinas en renta o venta</h3><ul><li>Espresso, molinos, superautomáticas y vending</li><li>Renta o comodato con soporte, mantenimiento y café</li><li>Sin gran inversión inicial, o cómprala</li></ul><div class="acciones"><a class="btn" href="catalogo.html">Ver catálogo de máquinas</a></div></div></article>
   </div>
 </section>
 
@@ -134,7 +116,6 @@
       <li><b>Paso 4</b><h3>Seguimiento directo</h3><p>Un contacto que conoce tu cuenta y responde rápido.</p></li>
     </ol>
   </div>
-  <div class="acciones"><a class="btn" href="cotizar.html">Empezar con el paso 1</a></div>
 </section>
 
 <section class="sec porque" id="porque">
@@ -156,7 +137,7 @@
   <div class="msj">
     <form class="m-form" id="mForm">
       <h2>Pídelo por lote.<br>Hablemos.</h2>
-      <p class="m-ayuda">Cuéntanos de tu negocio y tu mensaje se escribe solo.</p>
+      <p class="m-ayuda">¿Tienes dudas o un caso especial? Cuéntanos de tu negocio y tu mensaje se escribe solo.</p>
       <div class="m-campos">
         <label class="m-campo todo"><span>Nombre de tu empresa (opcional)</span><input id="mEmp" autocomplete="organization" maxlength="60" placeholder="Escríbelo aquí"></label>
         <label class="m-campo ancho"><span>Tipo de empresa</span><select id="mTipo"><option>Negocio independiente</option><option>Varias sucursales</option><option>Cadena o franquicia</option><option>Corporativo</option><option>Distribuidor</option></select></label>
@@ -172,7 +153,7 @@
       <p class="m-para"><span>Para: Lote, ventas</span><span>Pablo Sedas</span></p>
       <p class="m-texto" id="mTexto"></p>
       <p class="m-precio" id="mPrecio" aria-live="polite"></p>
-      <div class="acciones"><a class="btn terra-b" id="mWa" target="_blank" rel="noopener">Enviar por WhatsApp</a><a class="btn linea" id="mCot" href="cotizar.html">Armar mi cotización</a></div>
+      <div class="acciones"><a class="btn terra-b" id="mWa" target="_blank" rel="noopener">Enviar por WhatsApp</a></div>
       <p class="m-dir"><a href="tel:+525564933104">55 6493 3104</a><a href="mailto:ventas@comer5h.com">ventas@comer5h.com</a></p>
     </div>
   </div>
@@ -181,12 +162,12 @@
 <footer class="pie">
   <div class="pie-g">
     <div class="pie-m"><a class="pie-l" href="#inicio">LOTE</a><p>Café mexicano de mayoreo y máquinas para tu negocio. Una marca de Frida Café.</p></div>
-    <nav aria-label="Café"><h2>Café</h2><ul><li><a href="#lineas">Líneas</a></li><li><a href="#precio">Precio por kilo</a></li><li><a href="cotizar.html">Cotizar café</a></li></ul></nav>
-    <nav aria-label="Máquinas"><h2>Máquinas</h2><ul><li><a href="catalogo.html">Catálogo</a></li><li><a href="#formas">Renta o venta</a></li><li><a href="cotizar.html?maquina=1">Cotizar máquina</a></li></ul></nav>
+    <nav aria-label="Café"><h2>Café</h2><ul><li><a href="#decides">Arma tu café</a></li><li><a href="#precio">Precio por kilo</a></li></ul></nav>
+    <nav aria-label="Máquinas"><h2>Máquinas</h2><ul><li><a href="catalogo.html">Catálogo</a></li><li><a href="#formas">Renta o venta</a></li></ul></nav>
     <div><h2>Contacto</h2><ul><li><a data-wa="Hola Pablo, vi la página de Lote y quiero más información.">WhatsApp 55 6493 3104</a></li><li><a href="mailto:ventas@comer5h.com">ventas@comer5h.com</a></li><li><a href="https://www.comer5h.com" target="_blank" rel="noopener">www.comer5h.com</a></li><li><a data-red="instagram" target="_blank" rel="noopener">Instagram</a></li><li><a data-red="facebook" target="_blank" rel="noopener">Facebook</a></li><li><a data-red="tiktok" target="_blank" rel="noopener">TikTok</a></li><li><a data-red="fridaCafe" target="_blank" rel="noopener">Frida Café</a></li></ul></div>
   </div>
   <p class="pie-f"><span>© 2026 Lote, una marca de Frida Café</span><span>Hecho en México</span></p>
 </footer>
-<script src="js/datos.js?v=11"></script><script src="js/bolsa.js?v=11"></script><script src="js/hero.js?v=11"></script><script src="js/inicio.js?v=11"></script>
+<script src="js/datos.js?v=12"></script><script src="js/bolsa.js?v=12"></script><script src="js/hero.js?v=12"></script><script src="js/inicio.js?v=12"></script>
 </body>
 </html>
