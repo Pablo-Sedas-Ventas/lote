@@ -6,7 +6,7 @@
   const FUENTE = 'Arimo, Arial, sans-serif', DURA = 9, NG = 12, foto = s => { const i = new Image(); i.src = s; return i; }, 
     // si una foto falla por mala señal, la vuelve a pedir
     lista = async i => { for (let n = 0; n < 5; n++) { try { await i.decode(); return; } catch { await new Promise(r => setTimeout(r, 400 * (n + 1))); i.src = i.src.replace(/&r=.*|$/, '&r=' + n); } } },
-    fotoGranos = foto('assets/granos.webp?v=22'), fotoCostal = foto('assets/costal.webp?v=22'), fotoCama = foto('assets/cama.webp?v=22');
+    fotoGranos = foto('assets/granos.webp?v=23'), fotoCostal = foto('assets/costal.webp?v=23'), fotoCama = foto('assets/cama.webp?v=23');
   // FONDO: true muestra también la montaña detrás de las letras (versión anterior). Se puede ver sin cambiar nada con ?fondo=1
   const FONDO = new URLSearchParams(location.search).get('fondo') === '1', ico = $('.ico', otra);
   let W, H, dpr, fs, x0, base, anchoL, b, M, P, C, h = [], dx, sy, tope, sitios, total, frac = 0, vuelan = [], ruedan = [], caen = [];
@@ -49,7 +49,9 @@
     b = Math.max(20, fs * .118); bw = Math.min(92, Math.max(56, fs * .245)); bh = bw * 1.34; by = Math.max(bh * .52, techo * .5);
     if (bx === undefined) bx = tx = x0 + fs * .1;
     hero.style.setProperty('--ancho', anchoL - fs * .125 + 'px');
-    selloEl.style.left = Math.min(W - fs * .35 - 8, x0 + anchoL - fs * .2) + 'px'; selloEl.style.top = (techo - fs * .19 + (dos ? fs * .6 : 0)) + 'px'; selloEl.style.width = fs * .35 + 'px';
+    // en teléfono el sello va más grande: en la unión de los dos renglones o, si hay uno solo, sobre la esquina de la E
+    const cel2 = innerWidth <= 760, gr = dos && cel2, ts = cel2 ? Math.max(W * .26, fs * .56) : fs * .35;
+    selloEl.style.left = Math.min(W - ts - 8, x0 + anchoL - ts * .57) + 'px'; selloEl.style.top = (gr ? lineas[0].y + fs * .035 - ts / 2 : cel2 ? Math.max(6, techo - ts * .74) : techo - fs * .19 + (dos ? fs * .6 : 0)) + 'px'; selloEl.style.width = ts + 'px';
 
     let mx_, cx, px_; [M, mx_] = capa(W, H); mx_.font = `700 ${fs}px ${FUENTE}`; letras(mx_, 'fillText');
     [P, px_] = capa(W, H); P.x = px_; [C, cx] = capa(W, H); C.x = cx;
@@ -114,7 +116,7 @@
   }
   function guarda() {
     escondido = true; otra.classList.add('espera'); otra.hidden = false; pista.classList.add('fuera');
-    const fin = () => { otra.classList.remove('espera'); if (!QUIETO) ico.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.28) rotate(-7deg)' }, { transform: 'scale(1)' }], { duration: 340, easing: 'ease-out' }); };
+    const fin = () => { hero.classList.add('estampa'); otra.classList.remove('espera'); if (!QUIETO) ico.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.28) rotate(-7deg)' }, { transform: 'scale(1)' }], { duration: 340, easing: 'ease-out' }); };
     QUIETO ? fin() : vuela(false, fin);
   }
   function cuadro(t) {
@@ -164,7 +166,7 @@
     tilt = 0; entra = 0; bx = tx = x0 + anchoL * .5 - bh * .45;
     if (QUIETO) escondido = false; else vuela(true, () => { escondido = false; });
     caen = []; sitios.forEach((c, i) => c.forEach((a, k) => { if ((k + i) % 3 === 0) caen.push({ x: i * dx, y: base - a, a: Math.random() * 6, g: Math.random() * NG | 0, t: 0, d: a / tope * .28 + Math.random() * .1, vx: (Math.random() - .5) * 60, va: (Math.random() - .5) * 8 }); }));
-    h.fill(0); frac = 0; fundido = 0; sucio = true; estado = 'vacia'; hero.classList.remove('completo'); otra.hidden = true; pista.classList.remove('fuera');
+    h.fill(0); frac = 0; fundido = 0; sucio = true; estado = 'vacia'; hero.classList.remove('completo', 'estampa'); otra.hidden = true; pista.classList.remove('fuera');
     num++; $('.num', selloEl).textContent = String(num).padStart(3, '0'); antes = performance.now(); sigue();
   }
   const mueve = e => { if (estado !== 'llena') return; usuario = true; const r = cv.getBoundingClientRect(); tx = Math.max(-bh * .3, Math.min(W - bh * .6, e.clientX - r.left - bh * .47)); sigue(); };
