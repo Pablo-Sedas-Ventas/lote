@@ -3,7 +3,7 @@ const S = { region: 'Chiapas', linea: 'negocio', pres: 'grano', tos: 'medio', kg
 const VALE = { region: REGIONES, linea: Object.keys(LINEAS), pres: ['grano', 'molido'], tos: ['medio', 'intenso'], frec: Object.keys(FRECS), zona: Object.keys(LOTE.envio.zonas) };
 let tocado = false; // ya eligió algo: su cotización lo acompaña arriba y en las otras páginas
 try { const v = JSON.parse(sessionStorage.lote || 'null'), g = v && { ...S, ...v }; if (g && g.kg >= 1 && g.kg <= 2000 && Object.keys(VALE).every(k => VALE[k].includes(g[k]))) { Object.assign(S, g); tocado = true; } } catch (_) {}
-$('#dos').innerHTML = [['grano', 'Grano', 'Para moler al momento y servirlo más fresco.', '<ellipse cx="20" cy="20" rx="12" ry="17" transform="rotate(28 20 20)" fill="currentColor"/><path d="M27 6q-14 11-14 28" stroke="var(--f)" stroke-width="2.6" fill="none"/>'], ['molido', 'Molido', 'Listo para tu cafetera. Dinos cuál usas y ajustamos la molienda.', [[20, 8], [13, 15], [26, 15], [7, 23], [20, 22], [33, 23], [4, 32], [14, 31], [25, 31], [36, 32]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.4" fill="currentColor"/>`).join('')]].map(([k, n, t, i]) => `<button type="button" class="lin" data-pres="${k}"><svg viewBox="0 0 40 40" aria-hidden="true">${i}</svg><b>${n}</b><span>${t}</span></button>`).join('');
+$('#dos').innerHTML = [['grano', 'Grano', 'Para moler al momento.', '<ellipse cx="20" cy="20" rx="12" ry="17" transform="rotate(28 20 20)" fill="currentColor"/><path d="M27 6q-14 11-14 28" stroke="var(--f)" stroke-width="2.6" fill="none"/>'], ['molido', 'Molido', 'Listo para tu cafetera.', [[20, 8], [13, 15], [26, 15], [7, 23], [20, 22], [33, 23], [4, 32], [14, 31], [25, 31], [36, 32]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.4" fill="currentColor"/>`).join('')]].map(([k, n, t, i]) => `<button type="button" class="lin" data-pres="${k}"><svg viewBox="0 0 40 40" aria-hidden="true">${i}</svg><b>${n}</b><span>${t}</span></button>`).join('');
 $('#esc').innerHTML = ESCALONES.map((k, i) => `<button type="button" data-rango="${k}" style="--h:${100 - i * 10}%"><b></b><span>${k}${k === ESCALA.tope ? '+' : ''} kg</span></button>`).join('');
 $('#cargas').innerHTML = [10, 38, 66, 94].map(x => `<g class="carga"><rect x="${x}" y="22" width="25" height="56" rx="3" fill="#cda871" stroke="#7a5526"/><path d="M${x} 32v-7q0-3 3-3h19q3 0 3 3v7z" fill="#3b4a2f"/><circle cx="${x + 12.5}" cy="44" r="6" fill="none" stroke="#3b4a2f" stroke-width="1.6"/><path d="M${x + 5} 57h15" stroke="#b5532a" stroke-width="2.4"/></g>`).join('');
 
@@ -20,13 +20,13 @@ function pinta() {
   $$('[data-kilos]').forEach(r => { r.value = S.kg; r.style.setProperty('--p', Math.min(1, (S.kg - 1) / 149) * 100 + '%'); r.setAttribute('aria-valuetext', S.kg + ' kilos al mes'); });
   if (previo.tipo !== tipo) { $('#bolsaViva').innerHTML = bolsa({ tipo, region: S.region }); $('#enBolsas').innerHTML = Array.from({ length: LOTE.envio.gratisDesde }, () => bolsa({ tipo, region: S.region })).join(''); }
   pintaEnvio(env, marca);
-  if (previo.pres !== S.pres) $('#repisa').innerHTML = VALE.tos.map(t => `<button type="button" data-tos="${t}" aria-label="Tostado ${t}">${bolsa({ tipo: `${S.pres}-${t}`, region: S.region })}<span>${t === 'medio' ? 'Medio' : 'Intenso'}</span></button>`).join('');
+  if (previo.pres !== S.pres) $('#repisa').innerHTML = VALE.tos.map(t => `<button type="button" data-tos="${t}" aria-label="Tostado ${t}">${bolsa({ tipo: `${S.pres}-${t}`, region: S.region })}<span>${t === 'medio' ? 'Medio<small>Dulce y balanceado</small>' : 'Intenso<small>Más cuerpo, ideal con leche</small>'}</span></button>`).join('');
   $$('#repisa button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tos === S.tos));
   previo = { pres: S.pres, tipo };
   $('#tira1').textContent = `Café de ${S.region}`; $('#tira2').textContent = PRES[tipo]; $('#bolsaTxt').textContent = `Café de ${S.region}. ${PRES[tipo]}`;
   $('#miTot').hidden = !tocado; $('#miTot').textContent = mx(total);
   $('#calc').innerHTML = `<div class="fila"><span>Tu café</span><b>${S.region}. ${PRES[tipo]}</b></div><div class="fila"><span>Volumen</span><b>${S.kg} kg al mes</b></div><div class="fila"><span>Precio por kilo</span><b>${mx(pk)}</b></div><div class="fila"><span>Envío</span><b>${envioTxt(env)}<small>${env.d}</small>${env.nota ? `<small>${env.nota}</small>` : ''}<small>${env.local || env.pu === null ? LOTE.envio.zonas[S.zona] : 'A ' + estadoDe(S.cot.cp)}</small><a href="#envios">${env.local || env.pu !== null ? 'Cambiar entregas' : 'Cotizar mi envío'}</a></b></div>
-    <div class="tot"><span>Total estimado al mes</span><b>${mx(total)}</b></div><p class="nota">${env.total === null ? 'No incluye el envío. ' : ''}En pesos mexicanos, IVA del café por separado. Confirmamos tu total al cotizar.</p>`;
+    <div class="tot"><span>Total estimado al mes</span><b>${mx(total)}</b></div><p class="nota">${env.total === null ? 'No incluye el envío. ' : ''}IVA del café por separado.</p>`;
   const q = new URLSearchParams({ linea: S.linea, region: S.region, pres: S.pres, tostado: S.tos, kg: S.kg, frec: S.frec, zona: S.zona });
   $$('[data-cotiza]').forEach(a => a.href = 'cotizar.html?' + q);
   dispatchEvent(new Event('eleccion'));
@@ -49,6 +49,9 @@ function pintaEnvio(e, marca) {
 }
 $('.en-tabs').addEventListener('keydown', e => { if (!/^Arrow(Left|Right)$/.test(e.key)) return; S.zona = S.zona === 'cdmx' ? 'resto' : 'cdmx'; elige(); $(`[data-zona=${S.zona}]`).focus(); });
 if (S.cot) $('#enCp').value = S.cot.cp;
+// las entregas extra están guardadas: se abren si ya eligió otra frecuencia o si viene a cambiarlas desde su cotización
+$('#enMas').open = S.frec !== 'mes';
+$('#calc').addEventListener('click', e => { if (e.target.closest('a[href="#envios"]')) $('#enMas').open = true; });
 $('#enCp').addEventListener('input', () => { const i = $('#enCp'); i.value = i.value.replace(/\D/g, ''); i.removeAttribute('aria-invalid'); $('#enMsj').textContent = estadoDe(i.value); });
 $('#panResto').addEventListener('submit', async ev => {
   ev.preventDefault(); const cp = $('#enCp').value, m = $('#enMsj'), b = $('#enBtn'), est = estadoDe(cp), kg = envioMes(S.kg, S.frec, 'resto').caja;
@@ -94,14 +97,13 @@ $('#selloVivo').innerHTML = sello('024', 'CHIAPAS');
   $$('.taza').forEach((t, i) => t.innerHTML = tz(i));
   const pon = () => {
     const m = $('#igMarca').value.trim(), paga = n('#igPaga'), pk = precioKg('negocio', S.kg), dif = Math.round((paga - pk) * S.kg);
-    if (document.activeElement !== $('#igKg')) $('#igKg').value = S.kg;
     $('#igTaza').classList.toggle('llena', !!(m || paga)); $('#igSuyo').textContent = paga ? `${mx(paga)} por kilo` : 'Por comparar'; $('#igLote').textContent = `${mx(pk)} por kilo`;
     $('#igRes').textContent = !paga ? 'Escribe cuánto pagas y compáralo aquí mismo.' : dif > 0 ? `Pagarías ${mx(dif)} menos al mes por ${S.kg} kg. Tu propuesta final sale de la cata.` : 'Ya tienes buen precio. Déjanos catarlo y te decimos si podemos mejorarlo.';
-    $('#igWa').href = wa(['Hola Pablo, quiero que me igualen mi café.', '', m && 'Café que uso hoy: ' + m, paga && `Pago por kilo: ${mx(paga)}`, `Consumo: ${S.kg} kg al mes`, '', '¿Cómo les hago llegar una muestra?'].filter(x => x !== 0 && x !== '' || x === '').filter((x, i, a) => x || a[i - 1]).join('\n'));
+    $('#igWa').href = wa(['Hola Pablo, quiero que me igualen mi café.', '', m && 'Café que uso hoy: ' + m, paga && `Pago por kilo: ${mx(paga)}`, tocado ? `Consumo: ${S.kg} kg al mes` : '', '', '¿Cómo les hago llegar una muestra?'].filter(x => x !== 0 && x !== '' || x === '').filter((x, i, a) => x || a[i - 1]).join('\n'));
   };
   $('#igForm').addEventListener('submit', e => e.preventDefault());
-  $('#igForm').addEventListener('input', e => { if (e.target.id === 'igKg' && n('#igKg') >= 1) { S.kg = Math.min(2000, Math.floor(n('#igKg'))); elige(); } else pon(); });
-  $('#igKg').addEventListener('blur', () => setTimeout(pon)); addEventListener('eleccion', pon); pon();
+  $('#igForm').addEventListener('input', pon);
+  addEventListener('eleccion', pon); pon();
 })();
 
 /* el camión avanza con el scroll. En computadora va de lado a lado; en celular baja de frente por la línea,
@@ -140,13 +142,14 @@ $$('[data-p]').forEach(s => s.textContent = mx(precioKg('negocio', s.dataset.p =
     pon();
   };
   const pon = () => {
-    const q = v('#mQue'), cafe = q !== 'maquina', k = +v('#mKg'), kq = $('#mKg').selectedOptions[0].text;
+    const q = v('#mQue'), cafe = q !== 'maquina', mas = $('#mMas').open, sabe = cafe && (tocado || mas), // solo escribe lo que la persona eligió
+      k = +v('#mKg'), kq = $('#mKg').selectedOptions[0].text;
     $('#mKgs').hidden = $('#mTosC').hidden = !cafe;
     const msj = ['Hola Pablo, quiero ' + { cafe: 'café', ambos: 'café y una máquina', maquina: 'una máquina' }[q] + ' para mi negocio.', '',
-      v('#mEmp') && 'Empresa: ' + v('#mEmp'), 'Tipo: ' + v('#mTipo'), 'Giro: ' + v('#mGiro'), 'Entorno: ' + v('#mEnt'),
-      cafe && 'Cantidad: ' + kq + ' al mes', cafe && 'Tostado: ' + v('#mTos'), v('#mNota') && 'Notas: ' + v('#mNota')].filter((l, i) => l || i === 1).join('\n');
+      v('#mEmp') && 'Empresa: ' + v('#mEmp'), 'Giro: ' + v('#mGiro'), mas && 'Tipo: ' + v('#mTipo'), mas && 'Entorno: ' + v('#mEnt'),
+      sabe && 'Cantidad: ' + kq + ' al mes', sabe && 'Tostado: ' + v('#mTos'), v('#mNota') && 'Notas: ' + v('#mNota')].filter((l, i) => l || i === 1).join('\n');
     $('#mTexto').textContent = msj; $('#mWa').href = wa(msj);
-    $('#mPrecio').textContent = cafe ? (k > 100 ? `Con más de 100 kg al mes, tu kilo queda en ${mx(precioKg('negocio', 100))}.` : `Con ${k} kg al mes, tu kilo queda en ${mx(precioKg('negocio', k))}.`) : 'Tenemos renta, comodato y venta. Te decimos cuál te conviene.';
+    $('#mPrecio').textContent = cafe && !sabe ? '' : cafe ? (k > 100 ? `Con más de 100 kg al mes, tu kilo queda en ${mx(precioKg('negocio', 100))}.` : `Con ${k} kg al mes, tu kilo queda en ${mx(precioKg('negocio', k))}.`) : 'Tenemos renta, comodato y venta. Te decimos cuál te conviene.';
   };
-  $('#mForm').addEventListener('input', e => { suyo.add(e.target.id); pon(); }); addEventListener('eleccion', trae); $('#mForm').addEventListener('submit', e => e.preventDefault()); pon(); trae();
+  $('#mMas').addEventListener('toggle', pon); $('#mForm').addEventListener('input', e => { suyo.add(e.target.id); pon(); }); addEventListener('eleccion', trae); $('#mForm').addEventListener('submit', e => e.preventDefault()); pon(); trae();
 })();
