@@ -22,7 +22,7 @@ const LOTE = {
 
   /* Envíos. Local: nosotros entregamos, sin costo desde `gratisDesde` kilos por entrega; con menos se cobra
      `local` pesos por entrega (null = "por confirmar"). Resto del país: lo cotiza Skydropx (ver _worker.js). */
-  envio: { gratisDesde: 5, local: null, zonas: { cdmx: 'CDMX y área metropolitana', resto: 'Resto del país' } }
+  envio: { gratisDesde: 5, local: 150, zonas: { cdmx: 'CDMX y área metropolitana', resto: 'Resto del país' } }
 };
 
 const LINEAS = { negocio: { n: 'Café de Chiapas' } }; // un solo café por ahora
