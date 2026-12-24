@@ -158,7 +158,7 @@
     const quieto = estado === 'lleno' && fundido === 1 && escondido;
     if (visible && !quieto) sigue();
   }
-  const sigue = () => { if (!raf) { raf = requestAnimationFrame(cuadro); } };
+  const sigue = () => { if (P && !raf) { raf = requestAnimationFrame(cuadro); } };
   function vacia() {
     if (estado !== 'lleno' || vuelo || !escondido) return;
     tilt = 0; entra = 0; bx = tx = x0 + anchoL * .5 - bh * .45;
