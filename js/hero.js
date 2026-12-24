@@ -2,11 +2,11 @@
    100 kg = lote completo. El cliente puede mover el costal con el mouse o el dedo. */
 (() => {
   const cv = $('#tolva'), ctx = cv.getContext('2d'), stage = cv.parentElement;
-  const selloEl = $('#selloHero'), kgEl = $('#kg'), tierEl = $('#kgTier'), otra = $('#otroLote'), pista = $('#pista'), hero = $('#inicio');
+  const selloEl = $('#selloHero'), otra = $('#otroLote'), pista = $('#pista'), hero = $('#inicio');
   const FUENTE = 'Arimo, Arial, sans-serif', DURA = 9, NG = 12, foto = s => { const i = new Image(); i.src = s; return i; }, 
     // si una foto falla por mala señal, la vuelve a pedir
     lista = async i => { for (let n = 0; n < 5; n++) { try { await i.decode(); return; } catch { await new Promise(r => setTimeout(r, 400 * (n + 1))); i.src = i.src.replace(/&r=.*|$/, '&r=' + n); } } },
-    fotoGranos = foto('assets/granos.webp?v=14'), fotoCostal = foto('assets/costal.webp?v=14'), fotoCama = foto('assets/cama.webp?v=14');
+    fotoGranos = foto('assets/granos.webp?v=15'), fotoCostal = foto('assets/costal.webp?v=15'), fotoCama = foto('assets/cama.webp?v=15');
   // FONDO: true muestra también la montaña detrás de las letras (versión anterior). Se puede ver sin cambiar nada con ?fondo=1
   const FONDO = new URLSearchParams(location.search).get('fondo') === '1', ico = $('.ico', otra);
   let W, H, dpr, fs, x0, base, anchoL, b, M, P, C, h = [], dx, sy, tope, sitios, total, frac = 0, vuelan = [], ruedan = [], caen = [];
@@ -66,7 +66,7 @@
     vuelan = []; ruedan = []; caen = []; sucio = true; mide();
   }
   const surf = x => { const p = Math.max(0, Math.min(h.length - 1.001, x / dx)), i = p | 0; return base - (h[i] + (h[i + 1] - h[i]) * (p - i)); };
-  function mide() { let c = 0; for (let i = 0; i < h.length; i++) for (const a of sitios[i]) { if (a > h[i]) break; c++; } frac = c / total; marca(); }
+  function mide() { let c = 0; for (let i = 0; i < h.length; i++) for (const a of sitios[i]) { if (a > h[i]) break; c++; } frac = c / total; }
   // cada grano suma altura donde cae; si la pendiente pasa la del café suelto, se derrama a los lados
   function suma(x, m) { const i = Math.max(1, Math.min(h.length - 2, Math.round(x / dx))); h[i] += m * .5; h[i - 1] += m * .25; h[i + 1] += m * .25; sucio = true; }
   function acomoda() {
@@ -92,11 +92,6 @@
     }
     if (fundido > 0) { x.globalAlpha = fundido; x.drawImage(T, 0, 0, W, H); x.globalAlpha = 1; }
     x.globalCompositeOperation = 'destination-in'; x.drawImage(M, 0, 0, W, H); x.globalCompositeOperation = 'source-over'; sucio = false;
-  }
-  function marca() {
-    const kg = frac > .994 ? 100 : Math.min(99, Math.round(frac * 100)); kgEl.textContent = kg; hero.style.setProperty('--lleno', kg / 100);
-    const pk = precioKg('negocio', Math.max(1, kg));
-    tierEl.textContent = kg < 1 || !pk ? 'Entre más kilos, mejor precio' : `Tu precio sería ${mx(pk)} por kilo`;
   }
   function suelta(lx, ly) {
     vuelan.push({ x: lx, y: ly, y0: ly, vx: fs * (.1 + (Math.random() + Math.random() - 1) * .3), vy: fs * .15, g: Math.random() * NG | 0, a: Math.random() * 6, va: (Math.random() - .5) * 9, r: Math.random() * 6, vr: 5 + Math.random() * 7 });
@@ -169,7 +164,7 @@
     tilt = 0; entra = 0; bx = tx = x0 + anchoL * .5 - bh * .45;
     if (QUIETO) escondido = false; else vuela(true, () => { escondido = false; });
     caen = []; sitios.forEach((c, i) => c.forEach((a, k) => { if ((k + i) % 3 === 0) caen.push({ x: i * dx, y: base - a, a: Math.random() * 6, g: Math.random() * NG | 0, t: 0, d: a / tope * .28 + Math.random() * .1, vx: (Math.random() - .5) * 60, va: (Math.random() - .5) * 8 }); }));
-    h.fill(0); frac = 0; marca(); fundido = 0; sucio = true; estado = 'vacia'; hero.classList.remove('completo'); otra.hidden = true; pista.classList.remove('fuera');
+    h.fill(0); frac = 0; fundido = 0; sucio = true; estado = 'vacia'; hero.classList.remove('completo'); otra.hidden = true; pista.classList.remove('fuera');
     num++; $('.num', selloEl).textContent = String(num).padStart(3, '0'); antes = performance.now(); sigue();
   }
   const mueve = e => { if (estado !== 'llena') return; usuario = true; const r = cv.getBoundingClientRect(); tx = Math.max(-bh * .3, Math.min(W - bh * .6, e.clientX - r.left - bh * .47)); sigue(); };
