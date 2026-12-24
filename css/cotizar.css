@@ -39,3 +39,5 @@
 .elegido{display:flex;align-items:center;justify-content:space-between;gap:16px 28px;flex-wrap:wrap;margin-bottom:22px}.elegido p{font-size:20px;font-weight:600;line-height:1.35;max-width:26ch}
 .cot .tazas{margin-top:26px;background:var(--crema)}
 #cafes{clear:both}
+
+#cotEnv{width:100%;margin-top:12px}.aviso a{color:inherit}

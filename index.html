@@ -12,13 +12,13 @@
 <meta property="og:title" content="Lote. Tu café, a tu medida.">
 <meta property="og:description" content="Café 100% mexicano de mayoreo. Calcula tus kilos y descarga tu cotización.">
 <meta property="og:url" content="https://lotecafe.pages.dev/">
-<meta property="og:image" content="https://lotecafe.pages.dev/assets/compartir.jpg?v=16">
+<meta property="og:image" content="https://lotecafe.pages.dev/assets/compartir.jpg?v=17">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icono.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/costal.webp?v=16"><link rel="preload" as="image" href="assets/granos.webp?v=16"><link rel="preload" as="image" href="assets/cama.webp?v=16">
-<link rel="stylesheet" href="css/lote.css?v=16">
+<link rel="preload" as="image" href="assets/costal.webp?v=17"><link rel="preload" as="image" href="assets/granos.webp?v=17"><link rel="preload" as="image" href="assets/cama.webp?v=17">
+<link rel="stylesheet" href="css/lote.css?v=17">
 </head>
 <body>
 <a class="salta" href="#contenido">Ir al contenido</a>
@@ -38,7 +38,7 @@
 <main id="contenido">
 <header class="hero" id="inicio">
   <div class="stage"><canvas id="tolva" role="img" aria-label="LOTE: un costal llena las letras con granos de café"></canvas><div id="selloHero"></div></div>
-  <div class="cuenta"><span id="pista">Mueve el costal</span><button id="otroLote" type="button" hidden><img class="ico" src="assets/costal.webp?v=16" width="420" height="567" alt="">Llenar otro lote</button></div>
+  <div class="cuenta"><span id="pista">Mueve el costal</span><button id="otroLote" type="button" hidden><img class="ico" src="assets/costal.webp?v=17" width="420" height="567" alt="">Llenar otro lote</button></div>
   <div class="pie-hero">
     <div><h1>Tu café, a tu medida.</h1><p class="h-que">Café 100% mexicano por volumen, para negocios.</p><p>Hoteles, restaurantes, cafeterías y oficinas. Lote chico o grande, con la misma calidad.</p></div>
     <div class="acciones"><a class="btn terra-b" href="#decides">Armar mi cotización</a></div>
@@ -91,22 +91,6 @@
   </div>
 </section>
 
-<section class="sec envios" id="envios">
-  <div class="en-txt">
-    <h2>Desde 5 kg por entrega, el envío no te cuesta</h2>
-    <p class="lead">Si pides menos, eliges a dónde va y el envío se suma a tu cotización.</p>
-    <h3 id="enZ">¿A dónde lo mandamos?</h3>
-    <div class="zonas" id="zonas" role="group" aria-labelledby="enZ"></div>
-    <h3 id="enF">¿Cada cuánto te surtimos?</h3>
-    <div class="chips" id="frecs" role="group" aria-labelledby="enF"></div>
-  </div>
-  <div class="en-caja">
-    <div class="en-bolsas" id="enBolsas" aria-hidden="true"></div>
-    <div class="en-res"><div id="enRes" aria-live="polite"></div>
-      <div class="mueve"><label for="kgEnvio">Kilos al mes</label><div class="kilos"><output data-kg></output> kg</div><input id="kgEnvio" type="range" data-kilos min="1" max="150"></div></div>
-  </div>
-</section>
-
 <section class="sec iguala" id="iguala">
   <div class="ig-txt">
     <h2>¿Ya tienes un café? Te lo igualamos</h2>
@@ -132,6 +116,30 @@
     </div>
     <a class="btn" id="igWa" target="_blank" rel="noopener">Pedir mi propuesta por WhatsApp</a>
   </form>
+</section>
+
+<section class="sec envios" id="envios">
+  <div class="en-txt">
+    <h2>Entregamos 2 veces por semana, sin costo desde 5 kg</h2>
+    <p class="lead">Así surtimos en CDMX y área metropolitana. Si estás en otro estado, cotiza tu envío aquí mismo.</p>
+    <div class="en-tabs" role="tablist" aria-label="Zona de entrega">
+      <button type="button" role="tab" id="tabCdmx" data-zona="cdmx" aria-controls="panCdmx">CDMX y área metropolitana</button>
+      <button type="button" role="tab" id="tabResto" data-zona="resto" aria-controls="panResto">Resto del país: cotiza aquí</button>
+    </div>
+    <div class="en-pan" role="tabpanel" id="panCdmx" aria-labelledby="tabCdmx"><p>Tenemos reparto 2 veces por semana. Si tu compra es de 5 kg o más, no pagas envío.</p></div>
+    <form class="en-pan" role="tabpanel" id="panResto" aria-labelledby="tabResto" novalidate>
+      <label class="campo" for="enCp">Tu código postal</label>
+      <div class="en-cp"><input id="enCp" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="44100" aria-describedby="enMsj"><button class="btn terra-b" id="enBtn">Cotizar mi envío</button></div>
+      <p id="enMsj" aria-live="polite"></p>
+    </form>
+    <h3 id="enF">¿Cada cuánto te surtimos?</h3>
+    <div class="chips" id="frecs" role="group" aria-labelledby="enF"></div>
+  </div>
+  <div class="en-caja">
+    <div class="en-bolsas" id="enBolsas" aria-hidden="true"></div>
+    <div class="en-res"><div id="enRes" aria-live="polite"></div>
+      <div class="mueve"><label for="kgEnvio">Kilos al mes</label><div class="kilos"><output data-kg></output> kg</div><input id="kgEnvio" type="range" data-kilos min="1" max="150"></div></div>
+  </div>
 </section>
 
 <section class="sec verde" id="formas">
@@ -228,6 +236,6 @@
   </div>
   <p class="pie-f"><span>© 2026 Lote, una marca de Frida Café</span><span>Hecho en México</span></p>
 </footer>
-<script src="js/datos.js?v=16"></script><script src="js/bolsa.js?v=16"></script><script src="js/hero.js?v=16"></script><script src="js/inicio.js?v=16"></script>
+<script src="js/datos.js?v=17"></script><script src="js/bolsa.js?v=17"></script><script src="js/hero.js?v=17"></script><script src="js/inicio.js?v=17"></script>
 </body>
 </html>
