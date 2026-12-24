@@ -28,11 +28,13 @@ const LINEAS = {
   servicio: { n: 'Servicio', nivel: 2 },
   origen:   { n: 'Origen',   nivel: 3 }
 };
-const REGIONES = ['Chiapas', 'Oaxaca', 'Puebla', 'Nayarit'];
+const REGIONES = ['Chiapas']; // por ahora un solo origen; al agregar otro, la cotización vuelve a preguntar la región
+const ALTURA = { Chiapas: '1,800 m' };
 const precioKg = (linea, kgMes) => { const p = LOTE.precios[linea]; return p ? p.base - p.baja * Math.floor(Math.min(kgMes, p.tope) / p.cada) : null; };
 /* escalones de la calculadora: [1, 20, 40, 60, 80, 100] */
 const ESCALA = LOTE.precios.negocio, ESCALONES = Array.from({ length: ESCALA.tope / ESCALA.cada + 1 }, (_, i) => i * ESCALA.cada || 1);
 const escalon = kg => Math.floor(Math.min(kg, ESCALA.tope) / ESCALA.cada);
+const tazasKg = (tazas, dias) => Math.max(1, Math.min(2000, Math.ceil((+tazas || 0) * (+dias || 0) / 100))); // 100 tazas por kilo
 const mx = n => '$' + n.toLocaleString('es-MX');
 const wa = texto => `https://wa.me/${LOTE.whatsapp}?text=${encodeURIComponent(texto)}`;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];

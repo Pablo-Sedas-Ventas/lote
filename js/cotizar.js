@@ -20,7 +20,7 @@ grupo('#gTipo', TIPOS_N, v => tipoN = v); grupo('#gMet', METODOS, v => metodo = 
 const op = (l, v) => l.map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('');
 function dibuja() {
   $('#cafes').innerHTML = cafes.map((c, i) => `<div class="cafe" data-i="${i}"><div class="cafe-t"><strong>Café ${cafes.length > 1 ? i + 1 : 'de tu lote'}</strong>${cafes.length > 1 ? `<button type="button" class="quita" aria-label="Quitar café ${i + 1}">Quitar</button>` : ''}</div>
-  <div class="campos"><label class="campo">Línea<select data-c="linea">${op(Object.entries(LINEAS).map(([k, l]) => [k, l.n]), c.linea)}</select></label><label class="campo">Región<select data-c="region">${op(REGIONES.map(r => [r, r]), c.region)}</select></label><label class="campo">Presentación<select data-c="pres">${op([['grano', 'Grano'], ['molido', 'Molido']], c.pres)}</select></label><label class="campo">Tostado<select data-c="tostado">${op([['medio', 'Medio'], ['intenso', 'Intenso']], c.tostado)}</select></label></div>
+  <div class="campos"><label class="campo">Línea<select data-c="linea">${op(Object.entries(LINEAS).map(([k, l]) => [k, l.n]), c.linea)}</select></label>${REGIONES.length > 1 ? `<label class="campo">Región<select data-c="region">${op(REGIONES.map(r => [r, r]), c.region)}</select></label>` : ''}<label class="campo">Presentación<select data-c="pres">${op([['grano', 'Grano'], ['molido', 'Molido']], c.pres)}</select></label><label class="campo">Tostado<select data-c="tostado">${op([['medio', 'Medio'], ['intenso', 'Intenso']], c.tostado)}</select></label></div>
   <div class="kg-f"><input type="range" min="1" max="150" value="${c.kg}" aria-label="Kilos al mes, café ${i + 1}"><div class="cant"><button type="button" data-d="-1" aria-label="Quitar un kilo">−</button><input type="number" inputmode="numeric" min="1" max="2000" value="${c.kg}" aria-label="Escribe los kilos al mes, café ${i + 1}"><span>kg</span><button type="button" data-d="1" aria-label="Agregar un kilo">+</button></div></div></div>`).join('');
   $('#mas').hidden = cafes.length >= 6; pinta();
 }
@@ -39,7 +39,7 @@ if (yaElegido) { abre(false); $('#cTit').textContent = 'Tu cotización, casi lis
 $('#cambia').onclick = () => { abre(true); $('#cafes select').focus(); };
 
 /* tazas → kilos (100 tazas por kilo) */
-const kgTazas = () => Math.max(1, Math.min(2000, Math.ceil((+$('#tz').value || 0) * (+$('#dm').value || 0) / 100)));
+const kgTazas = () => tazasKg($('#tz').value, $('#dm').value);
 const pintaTz = () => $('#tzKg').textContent = kgTazas() + ' kg'; ['#tz', '#dm'].forEach(s => $(s).addEventListener('input', pintaTz)); pintaTz();
 $('#usaKg').onclick = () => { abre(true); ponKg(0, kgTazas()); $('#cafes').scrollIntoView({ behavior: QUIETO ? 'auto' : 'smooth', block: 'center' }); };
 

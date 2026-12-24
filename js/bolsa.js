@@ -8,7 +8,7 @@ const TIPOS = {
 let _bid = 0;
 function bolsa({ tipo = 'grano-medio', region = 'Chiapas', linea = null } = {}) {
   const b = TIPOS[tipo], id = 'b' + (++_bid), verde = '#3c4a2e', terra = '#b5522b', tinta = '#1e1b17';
-  const filas = [['Región', region], ['Altura', region === 'Chiapas' ? '1,300 m' : 'Café de altura'], ['Perfil', b.perfil], ['Presentación', b.pres], ['Contenido', '1 kg']];
+  const filas = [['Región', region], ['Altura', ALTURA[region] || 'Café de altura'], ['Perfil', b.perfil], ['Presentación', b.pres], ['Contenido', '1 kg']];
   if (linea) filas.unshift(['Línea', LINEAS[linea].n]);
   const paso = linea ? 41 : 47, y0 = linea ? 798 : 802;
   const icono = tipo.startsWith('grano')

@@ -2,17 +2,17 @@
 const S = { region: 'Chiapas', linea: 'negocio', pres: 'grano', tos: 'medio', kg: 20 };
 const VALE = { region: REGIONES, linea: Object.keys(LINEAS), pres: ['grano', 'molido'], tos: ['medio', 'intenso'] };
 let tocado = false; // ya eligió algo: su cotización lo acompaña arriba y en las otras páginas
-try { const g = JSON.parse(sessionStorage.lote || 'null'); if (g && g.kg >= 1 && g.kg <= 150 && Object.keys(VALE).every(k => VALE[k].includes(g[k]))) { Object.assign(S, g); tocado = true; } } catch (_) {}
+try { const g = JSON.parse(sessionStorage.lote || 'null'); if (g && g.kg >= 1 && g.kg <= 2000 && Object.keys(VALE).every(k => VALE[k].includes(g[k]))) { Object.assign(S, g); tocado = true; } } catch (_) {}
 const TXT = {
-  negocio: ['Oficinas, hoteles de volumen y servicio diario', 'Blend mexicano consistente, gran rendimiento y el mejor precio.'],
+  negocio: ['Oficinas, hoteles de volumen y servicio diario', 'Café consistente, gran rendimiento y el mejor precio.'],
   servicio: ['Restaurantes, cafeterías y hoteles boutique', 'Café de altura con perfil balanceado y calidad notoria en taza.'],
-  origen: ['Especialidad y menús premium', 'Microlotes por región, trazables y tostados a perfil.']
+  origen: ['Especialidad y menús premium', 'Microlotes trazables y tostados a perfil.']
 };
 const granito = lleno => `<svg viewBox="0 0 24 30" aria-hidden="true"><ellipse cx="12" cy="15" rx="9.5" ry="13" fill="${lleno ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"/>${lleno ? '<path d="M13 3q-6 12 0 24" stroke="rgba(30,27,23,.7)" stroke-width="2.4" fill="none"/>' : ''}</svg>`;
 
-$$('[data-regiones]').forEach(d => d.innerHTML = REGIONES.map(r => `<button type="button" class="chip" data-region="${r}">${r}</button>`).join(''));
 $('[data-lineas-g]').innerHTML = Object.entries(LINEAS).map(([k, l]) => `<button type="button" data-linea="${k}">${l.n}</button>`).join('');
 $('#tres').innerHTML = Object.entries(LINEAS).map(([k, l]) => `<button type="button" class="lin" data-linea="${k}" data-l="${k}"><b>${l.n}</b><span class="nivel">${[1, 2, 3].map(i => granito(i <= l.nivel)).join('')}</span><strong>${TXT[k][0]}</strong><span>${TXT[k][1]}</span></button>`).join('');
+$('#dos').innerHTML = [['grano', 'Grano', 'Para moler al momento y servirlo más fresco.', '<ellipse cx="20" cy="20" rx="12" ry="17" transform="rotate(28 20 20)" fill="currentColor"/><path d="M27 6q-14 11-14 28" stroke="var(--f)" stroke-width="2.6" fill="none"/>'], ['molido', 'Molido', 'Listo para tu cafetera. Dinos cuál usas y ajustamos la molienda.', [[20, 8], [13, 15], [26, 15], [7, 23], [20, 22], [33, 23], [4, 32], [14, 31], [25, 31], [36, 32]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.4" fill="currentColor"/>`).join('')]].map(([k, n, t, i]) => `<button type="button" class="lin" data-pres="${k}"><svg viewBox="0 0 40 40" aria-hidden="true">${i}</svg><b>${n}</b><span>${t}</span></button>`).join('');
 $('#esc').innerHTML = ESCALONES.map((k, i) => `<button type="button" data-rango="${k}" style="--h:${100 - i * 10}%"><b></b><span>${k}${k === ESCALA.tope ? '+' : ''} kg</span></button>`).join('');
 $('#cargas').innerHTML = [10, 38, 66, 94].map(x => `<g class="carga"><rect x="${x}" y="22" width="25" height="56" rx="3" fill="#cda871" stroke="#7a5526"/><path d="M${x} 32v-7q0-3 3-3h19q3 0 3 3v7z" fill="#3b4a2f"/><circle cx="${x + 12.5}" cy="44" r="6" fill="none" stroke="#3b4a2f" stroke-width="1.6"/><path d="M${x + 5} 57h15" stroke="#b5532a" stroke-width="2.4"/></g>`).join('');
 
@@ -20,19 +20,19 @@ const PRES = { 'grano-medio': 'Grano, tueste medio', 'grano-intenso': 'Grano, tu
 let previo = {};
 function pinta() {
   const tipo = `${S.pres}-${S.tos}`, L = LINEAS[S.linea], pk = precioKg(S.linea, S.kg), marca = (sel, ok) => $$(sel).forEach(b => b.setAttribute('aria-pressed', ok(b)));
-  marca('[data-region]', b => b.dataset.region === S.region); marca('[data-linea]', b => b.dataset.linea === S.linea);
+  marca('[data-pres]', b => b.dataset.pres === S.pres); marca('[data-linea]', b => b.dataset.linea === S.linea);
   marca('[data-rango]', b => escalon(+b.dataset.rango) === escalon(S.kg));
   $$('[data-rango]').forEach(b => { const p = precioKg(S.linea, +b.dataset.rango); b.firstChild.textContent = p ? mx(p) : ''; });
   $$('[data-kg]').forEach(o => o.textContent = S.kg);
-  $$('[data-kilos]').forEach(r => { r.value = S.kg; r.style.setProperty('--p', (S.kg - 1) / 149 * 100 + '%'); r.setAttribute('aria-valuetext', S.kg + ' kilos al mes'); });
-  if (previo.region !== S.region || previo.tipo !== tipo || previo.linea !== S.linea) $('#bolsaViva').innerHTML = bolsa({ tipo, region: S.region, linea: S.linea });
-  if (previo.region !== S.region) $('#repisa').innerHTML = Object.keys(TIPOS).map(t => `<button type="button" data-tipo="${t}" aria-label="${TIPOS[t].t.toLowerCase()}">${bolsa({ tipo: t, region: S.region })}<span>${PRES[t]}</span></button>`).join('');
-  $$('#repisa button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tipo === tipo));
-  previo = { region: S.region, tipo, linea: S.linea };
+  $$('[data-kilos]').forEach(r => { r.value = S.kg; r.style.setProperty('--p', Math.min(1, (S.kg - 1) / 149) * 100 + '%'); r.setAttribute('aria-valuetext', S.kg + ' kilos al mes'); });
+  if (previo.tipo !== tipo || previo.linea !== S.linea) $('#bolsaViva').innerHTML = bolsa({ tipo, region: S.region, linea: S.linea });
+  if (previo.pres !== S.pres) $('#repisa').innerHTML = VALE.tos.map(t => `<button type="button" data-tos="${t}" aria-label="Tostado ${t}">${bolsa({ tipo: `${S.pres}-${t}`, region: S.region })}<span>${t === 'medio' ? 'Medio' : 'Intenso'}</span></button>`).join('');
+  $$('#repisa button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tos === S.tos));
+  previo = { pres: S.pres, tipo, linea: S.linea };
   $('#tira1').textContent = `${L.n}, ${S.region}`; $('#tira2').textContent = PRES[tipo]; $('#bolsaTxt').textContent = `${L.n}, ${S.region}. ${PRES[tipo]}`;
   $('#miTot').hidden = !tocado; $('#miTot').textContent = pk ? mx(pk * S.kg) : `${S.kg} kg`;
   $('#calc').innerHTML = `<div class="fila"><span>Tu café</span><b>${S.region}. ${PRES[tipo]}</b></div><div class="fila"><span>Volumen</span><b>${S.kg} kg al mes</b></div><div class="fila"><span>Precio por kilo</span><b>${pk ? mx(pk) : 'A la medida'}</b></div>
-    <div class="tot">${pk ? `<span>Total estimado al mes</span><b>${mx(pk * S.kg)}</b>` : `<b class="txt">Te damos tu precio por WhatsApp</b>`}</div><p class="nota">${pk ? 'En pesos mexicanos, IVA por separado. Confirmamos tu total al cotizar.' : `La línea ${L.n} se cotiza según región y perfil. Arma tu solicitud y te respondemos con el precio.`}</p>`;
+    <div class="tot">${pk ? `<span>Total estimado al mes</span><b>${mx(pk * S.kg)}</b>` : `<b class="txt">Te damos tu precio por WhatsApp</b>`}</div><p class="nota">${pk ? 'En pesos mexicanos, IVA por separado. Confirmamos tu total al cotizar.' : `La línea ${L.n} se cotiza según su perfil. Arma tu solicitud y te respondemos con el precio.`}</p>`;
   const q = new URLSearchParams({ linea: S.linea, region: S.region, pres: S.pres, tostado: S.tos, kg: S.kg });
   $$('[data-cotiza]').forEach(a => a.href = 'cotizar.html?' + q);
   dispatchEvent(new Event('eleccion'));
@@ -40,7 +40,7 @@ function pinta() {
 const elige = () => { tocado = true; try { sessionStorage.lote = JSON.stringify(S); } catch (_) {} pinta(); };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.region) S.region = d.region; else if (d.linea) S.linea = d.linea; else if (d.rango) S.kg = +d.rango; else if (d.tipo) [S.pres, S.tos] = d.tipo.split('-'); else return;
+  if (d.pres) S.pres = d.pres; else if (d.tos) S.tos = d.tos; else if (d.linea) S.linea = d.linea; else if (d.rango) S.kg = +d.rango; else return;
   elige();
 });
 $$('[data-kilos]').forEach(r => r.addEventListener('input', () => { S.kg = +r.value; elige(); }));
@@ -52,14 +52,37 @@ pinta();
   o.observe($('.hero .btn.terra-b')); o.observe($('[data-cotiza]'));
 })();
 
-/* el sello pasa una vez por las cuatro regiones cuando llegas a él */
+/* tazas a kilos: al escribir, se mueven la tabla y la cotización */
+['#tz', '#dm'].forEach(q => $(q).addEventListener('input', () => {
+  if (!(+$('#tz').value > 0 && +$('#dm').value > 0)) return; S.kg = tazasKg($('#tz').value, $('#dm').value);
+  $('#tzTxt').innerHTML = `Necesitas cerca de <strong>${S.kg} kg al mes</strong>`; elige();
+}));
+
+/* el café de hoy: sello y ficha técnica */
+$('#selloVivo').innerHTML = sello('024', 'CHIAPAS');
 (() => {
-  const v = $('#selloVivo'), pon = r => { v.innerHTML = sello('024', r.toUpperCase()); v.classList.remove('giro'); void v.offsetWidth; v.classList.add('giro'); };
-  pon(REGIONES[0]); if (QUIETO) return;
-  const o = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; o.disconnect(); [...REGIONES.slice(1), REGIONES[0]].forEach((r, i) => setTimeout(pon, 1100 * (i + 1), r)); }, { threshold: .8 }); o.observe(v);
+  const f = $('#cafeFicha'), abre = () => { if (!$('#hcBolsa').firstChild) $('#hcBolsa').innerHTML = bolsa({ tipo: 'grano-medio' }); f.showModal(); f.scrollTop = $('.hc-info').scrollTop = 0; $('#hcT').focus({ preventScroll: true }); };
+  $('#verCafe').onclick = abre; $('#hcX').onclick = $('#hcVa').onclick = () => f.close(); f.addEventListener('click', e => { if (e.target === f) f.close(); });
+  if (location.hash === '#ficha') abre();
 })();
 
-/* el camión avanza con el scroll y carga una bolsa en cada paso */
+/* igualamos tu café: compara lo que paga hoy y deja listo el mensaje */
+(() => {
+  const n = id => Math.max(0, +$(id).value || 0), tz = x => `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="tp${x}" cx=".4" cy=".34"><stop offset="0" stop-color="#fff"/><stop offset=".8" stop-color="#f3ebdd"/><stop offset="1" stop-color="#d9ccb3"/></radialGradient><radialGradient id="ti${x}" cx=".56" cy=".62"><stop offset=".55" stop-color="#f4ecdf"/><stop offset="1" stop-color="#bfae90"/></radialGradient><radialGradient id="tc${x}" cx=".45" cy=".42"><stop offset="0" stop-color="#4a2412"/><stop offset=".7" stop-color="#2c1308"/><stop offset=".9" stop-color="#5d3015"/><stop offset="1" stop-color="#9a6532"/></radialGradient></defs><circle cx="100" cy="100" r="92" fill="url(#tp${x})"/><circle cx="100" cy="100" r="80" fill="url(#ti${x})"/><g class="liq"><circle cx="100" cy="101" r="73" fill="url(#tc${x})"/><path d="M52 78q14-30 46-33" stroke="#fff" stroke-opacity=".28" stroke-width="6" stroke-linecap="round" fill="none"/></g></svg>`;
+  $$('.taza').forEach((t, i) => t.innerHTML = tz(i));
+  const pon = () => {
+    const m = $('#igMarca').value.trim(), paga = n('#igPaga'), pk = precioKg('negocio', S.kg), dif = Math.round((paga - pk) * S.kg);
+    if (document.activeElement !== $('#igKg')) $('#igKg').value = S.kg;
+    $('#igTaza').classList.toggle('llena', !!(m || paga)); $('#igSuyo').textContent = paga ? `${mx(paga)} por kilo` : 'Por comparar'; $('#igLote').textContent = `${mx(pk)} por kilo`;
+    $('#igRes').textContent = !paga ? 'Escribe cuánto pagas y compáralo aquí mismo.' : dif > 0 ? `Pagarías ${mx(dif)} menos al mes por ${S.kg} kg. Tu propuesta final sale de la cata.` : 'Ya tienes buen precio. Déjanos catarlo y te decimos si podemos mejorarlo.';
+    $('#igWa').href = wa(['Hola Pablo, quiero que me igualen mi café.', '', m && 'Café que uso hoy: ' + m, paga && `Pago por kilo: ${mx(paga)}`, `Consumo: ${S.kg} kg al mes`, '', '¿Cómo les hago llegar una muestra?'].filter(x => x !== 0 && x !== '' || x === '').filter((x, i, a) => x || a[i - 1]).join('\n'));
+  };
+  $('#igForm').addEventListener('submit', e => e.preventDefault());
+  $('#igForm').addEventListener('input', e => { if (e.target.id === 'igKg' && n('#igKg') >= 1) { S.kg = Math.min(2000, Math.floor(n('#igKg'))); elige(); } else pon(); });
+  $('#igKg').addEventListener('blur', () => setTimeout(pon)); addEventListener('eleccion', pon); pon();
+})();
+
+/* el camión avanza/* el camión avanza con el scroll y carga una bolsa en cada paso */
 const ruta = $('#ruta'), pasos = $$('.pasos li'), cargas = $$('.carga');
 function avanza() {
   const r = ruta.getBoundingClientRect(), h = innerHeight, cel = innerWidth <= 760;
@@ -70,7 +93,7 @@ let pide = 0; const agenda = () => { if (!pide) pide = requestAnimationFrame(() 
 addEventListener('scroll', agenda, { passive: true }); addEventListener('resize', agenda); avanza();
 
 /* las bolsas que comparten barra con las máquinas */
-$('#bolsasF').innerHTML = [['grano-intenso', 'Oaxaca'], ['grano-medio', 'Chiapas'], ['molido-medio', 'Puebla']].map(([tipo, region]) => bolsa({ tipo, region })).join('');
+$('#bolsasF').innerHTML = ['grano-intenso', 'grano-medio', 'molido-medio'].map(tipo => bolsa({ tipo })).join('');
 $$('[data-p]').forEach(s => s.textContent = mx(precioKg('negocio', s.dataset.p === 'alto' ? 1 : ESCALA.tope)));
 
 /* contacto: los campos escriben el mensaje de WhatsApp a la vista */
