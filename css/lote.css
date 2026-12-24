@@ -43,20 +43,23 @@ h2{font-size:clamp(35px,5vw,70px);max-width:15ch}
 #selloHero{position:absolute;pointer-events:none;opacity:0;transform:scale(1.7) rotate(-26deg)}
 #selloHero .sello{background:var(--papel);border-radius:50%}
 .completo #selloHero{opacity:1;transform:rotate(-9deg);transition:transform .38s cubic-bezier(.3,1.5,.5,1),opacity .12s}
-/* en teléfono el sello cae cuando ya se guardó el costal: baja, golpea, sacude las letras y suelta una onda */
+/* en teléfono el sello cae cuando ya se guardó el costal: baja, golpea, sacude las letras y suelta una onda.
+   Solo se animan transform y opacity, en capas preparadas desde antes (will-change), para que no se trabe */
 @media(max-width:760px){
- .completo #selloHero{opacity:0;transition:none}
- .estampa #selloHero{opacity:1;animation:golpe .72s both}
- #selloHero::before,#selloHero::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:0}
- #selloHero::before{z-index:-1;background:rgba(40,24,8,.5);filter:blur(12px)}
- #selloHero::after{border:3px solid var(--terra)}
- .estampa #selloHero::before{animation:sombra .72s both}.estampa #selloHero::after{animation:onda .6s .3s ease-out both}
- .estampa #tolva{animation:sacude .42s .3s both}
+ .completo #selloHero{opacity:0;transition:none;will-change:transform,opacity}
+ .estampa #selloHero{opacity:1;animation:golpe .9s both,aparece .12s linear both}
+ #selloHero::before,#selloHero::after{content:"";position:absolute;border-radius:50%;opacity:0}
+ #selloHero::before{inset:-16%;z-index:-1;background:radial-gradient(closest-side,rgba(40,24,8,.55) 62%,rgba(40,24,8,.22) 82%,rgba(40,24,8,0))}
+ #selloHero::after{inset:0;border:2px solid var(--terra)}
+ .completo #selloHero::before,.completo #selloHero::after{will-change:transform,opacity}.completo #tolva{will-change:transform}
+ .estampa #selloHero::before{animation:sombra .9s both}.estampa #selloHero::after{animation:onda .55s .39s cubic-bezier(.2,.6,.3,1) both}
+ .estampa #tolva{animation:sacude .45s .39s ease-out both}
 }
-@keyframes golpe{0%{opacity:0;transform:translateY(-190%) scale(2.5) rotate(-24deg);animation-timing-function:ease-out}12%{opacity:1;transform:translateY(-175%) scale(2.45) rotate(-22deg);animation-timing-function:cubic-bezier(.7,0,1,.6)}42%{transform:scale(.86) rotate(-9deg);animation-timing-function:ease-out}60%{transform:scale(1.07) rotate(-9deg)}78%{transform:scale(.98) rotate(-9deg)}100%{opacity:1;transform:rotate(-9deg)}}
-@keyframes sombra{0%{opacity:0;transform:translateY(40%) scale(1.1)}12%{opacity:.35}42%{opacity:.9;transform:scale(1.05)}100%{opacity:.35;transform:translateY(3%) scale(.98)}}
-@keyframes onda{0%{opacity:.75;transform:scale(1)}100%{opacity:0;transform:scale(1.75)}}
-@keyframes sacude{0%{transform:none}18%{transform:translateY(8px) scale(.988)}42%{transform:translateY(-4px)}68%{transform:translateY(2px)}100%{transform:none}}
+@keyframes aparece{from{opacity:0}}
+@keyframes golpe{0%{transform:translateY(-170%) scale(2) rotate(-20deg);animation-timing-function:cubic-bezier(.5,0,.85,.5)}44%{transform:translateY(0) scale(.92) rotate(-9deg);animation-timing-function:cubic-bezier(.2,.7,.4,1)}64%{transform:translateY(0) scale(1.035) rotate(-9deg);animation-timing-function:ease-in-out}100%{transform:translateY(0) scale(1) rotate(-9deg)}}
+@keyframes sombra{0%{opacity:0;transform:translateY(34%) scale(1.1)}44%{opacity:.95;transform:translateY(0) scale(1)}100%{opacity:.55;transform:translateY(3%) scale(1)}}
+@keyframes onda{0%{opacity:0;transform:scale(1)}8%{opacity:.7}100%{opacity:0;transform:scale(1.7)}}
+@keyframes sacude{0%{transform:translateY(0)}22%{transform:translateY(6px)}52%{transform:translateY(-3px)}100%{transform:translateY(0)}}
 .cuenta{width:var(--ancho);margin:16px auto 0;min-height:48px;display:flex;align-items:center;justify-content:center;gap:16px;font:600 16px/1.25 var(--ficha)}
 .cuenta button,.cuenta #pista{flex:none}
 #otroLote{display:inline-flex;align-items:center;gap:10px;font:600 15px/1 var(--sans);background:rgba(251,247,240,.75);border:1px solid rgba(59,74,47,.4);border-radius:4px;min-height:48px;padding:4px 16px 4px 11px;color:var(--verde);transition:background .2s,border-color .2s}
@@ -255,7 +258,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bor
 .frida img{width:112px}.frida p{max-width:52ch;font-size:16px}.frida strong{font-size:20px;color:#272247;display:block;letter-spacing:-.01em}
 
 /* contacto: redactar el mensaje, sobre el café */
-.contacto{background:linear-gradient(rgba(24,12,5,.34),rgba(24,12,5,.34)),#2a170c url(../assets/cama.webp?v=23) center/cover;padding:clamp(56px,8vw,120px) var(--lado)}
+.contacto{background:linear-gradient(rgba(24,12,5,.34),rgba(24,12,5,.34)),#2a170c url(../assets/cama.webp?v=24) center/cover;padding:clamp(56px,8vw,120px) var(--lado)}
 .msj{max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);background:var(--papel);border-radius:8px;overflow:hidden;box-shadow:0 30px 70px -18px rgba(0,0,0,.65)}
 .m-form{padding:clamp(28px,4vw,60px)}
 .m-form h2{font-size:clamp(34px,3.9vw,58px);color:var(--verde)}
