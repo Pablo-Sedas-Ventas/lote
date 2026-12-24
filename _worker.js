@@ -15,8 +15,9 @@ async function entra(env) {
   const j = await r.json(); token = j.access_token; vence = Date.now() + ((j.expires_in || 7200) - 300) * 1000; return token;
 }
 
-/* cajas de hasta 20 kg; medidas aproximadas en cm para bolsas de 1 kg */
-const cajas = kg => { const n = Math.ceil(kg / 20), c = Math.ceil(kg / n); return Array.from({ length: n }, () => ({ length: 40, width: 30, height: Math.max(10, Math.ceil(c * 3.4)), weight: Math.ceil(c * 1.08) })); };
+/* caja master: 60 × 27 × 36 cm, 18 bolsas de 1 kg en 2 cajas inner, 18.5 kg ya empacada. Se llenan completas;
+   lo que sobra va en otra master o, si son 9 bolsas o menos, en una inner (la mitad de la master). El peso sube al kilo entero. */
+const cajas = kg => { const l = []; for (let q = kg; q > 0; q -= 18) { const b = Math.min(18, q); l.push({ length: b > 9 ? 60 : 30, width: 27, height: 36, weight: Math.ceil(b + .5) }); } return l; };
 
 async function cotiza(env, cp, estado, kg) {
   const h = { authorization: 'Bearer ' + await entra(env), 'content-type': 'application/json' };
@@ -40,7 +41,7 @@ export default {
     const cp = u.searchParams.get('cp') || '', kg = +u.searchParams.get('kg'), n = /^\d{5}$/.test(cp) ? +cp.slice(0, 2) : 0, e = ESTADOS.find(x => n >= x[0] && n <= x[1]);
     if (!e || !Number.isInteger(kg) || kg < 1 || kg > 200) return json({ error: 'datos' }, 400);
     if (!['SKYDROPX_ID', 'SKYDROPX_SECRET', 'ORIGEN_CP', 'ORIGEN_ESTADO', 'ORIGEN_CIUDAD', 'ORIGEN_COLONIA'].every(k => env[k])) return json({ error: 'sin configurar' }, 503);
-    const cache = caches.default, llave = `${u.origin}/api/envio?cp=${cp}&kg=${kg}`, ya = cache && await cache.match(llave); if (ya) return ya;
+    const cache = caches.default, llave = `${u.origin}/api/envio?cp=${cp}&kg=${kg}&caja=18`, ya = cache && await cache.match(llave); if (ya) return ya;
     try { const res = json(await cotiza(env, cp, e[2], kg), 200, 'public, max-age=21600'); if (cache) ctx.waitUntil(cache.put(llave, res.clone())); return res; }
     catch (x) { console.error(x.message); return json({ error: 'sin cotizar' }, 502); }
   }

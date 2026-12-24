@@ -10,8 +10,8 @@
 <link rel="icon" href="assets/icono.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/lote.css?v=25">
-<link rel="stylesheet" href="css/cotizar.css?v=25">
+<link rel="stylesheet" href="css/lote.css?v=26">
+<link rel="stylesheet" href="css/cotizar.css?v=26">
 </head>
 <body class="cot">
 <a class="salta" href="#form">Ir a la cotización</a>
@@ -34,14 +34,18 @@
       <button type="button" class="btn linea" id="mas">Agregar otro café</button>
       <label class="check"><input type="checkbox" id="maquina"><span id="maqTxt">También quiero cotizar una máquina (renta, comodato o compra)</span></label><a class="ver-cat" href="catalogo.html">Ver catálogo de máquinas</a>
     </fieldset>
-    <fieldset class="paso"><legend><b>Paso 3</b>¿Para quién y a dónde?</legend>
+    <fieldset class="paso" id="entrega"><legend><b>Paso 3</b>¿Para quién y a dónde?</legend>
       <div class="campos">
         <label class="campo">Tu nombre<input id="nombre" autocomplete="name" aria-describedby="aviso"></label>
         <label class="campo">Teléfono o WhatsApp (10 dígitos)<input id="tel" type="tel" autocomplete="tel" aria-describedby="aviso"></label>
         <label class="campo">Negocio<input id="negocio" autocomplete="organization" aria-describedby="aviso"></label>
         <label class="campo">Correo (opcional)<input id="correo" type="email" autocomplete="email" aria-describedby="aviso"></label>
-        <label class="campo">Colonia y ciudad<input id="ciudad" autocomplete="address-level2" aria-describedby="aviso"></label>
+        <p class="et full">Dirección de entrega</p>
+        <label class="campo full">Calle y número<input id="calle" autocomplete="street-address" maxlength="90" placeholder="Calle, número exterior e interior" aria-describedby="aviso"></label>
         <label class="campo">Código postal<input id="cp" inputmode="numeric" maxlength="5" autocomplete="postal-code" aria-describedby="aviso"></label>
+        <label class="campo">Colonia<input id="colonia" autocomplete="address-level3" maxlength="60" aria-describedby="aviso"></label>
+        <label class="campo full"><span id="ciudadT">Ciudad o alcaldía</span><input id="ciudad" autocomplete="address-level2" maxlength="60" aria-describedby="aviso"></label>
+        <label class="campo full">Referencias para encontrarte<textarea id="refs" rows="2" maxlength="200" placeholder="Entre qué calles está, color de la fachada, quién recibe" aria-describedby="aviso"></textarea></label>
         <label class="campo">¿Cada cuánto te surtimos?<select id="frec"></select></label>
         <label class="campo">Zona de entrega<select id="zona"></select></label>
         <label class="campo full">Notas (opcional)<textarea id="notas" rows="3" placeholder="Horario para recibir, molienda especial, insumos que necesitas"></textarea></label>
@@ -68,8 +72,8 @@
   </div>
   <p class="pie-f"><span>© 2026 Lote, una marca de Frida Café</span><span>Hecho en México</span></p>
 </footer>
-<script src="js/datos.js?v=25"></script><script src="js/maquinas.js?v=25"></script><script src="js/bolsa.js?v=25"></script>
+<script src="js/datos.js?v=26"></script><script src="js/maquinas.js?v=26"></script><script src="js/bolsa.js?v=26"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" defer></script>
-<script src="js/cotizar.js?v=25"></script>
+<script src="js/cotizar.js?v=26"></script>
 </body>
 </html>

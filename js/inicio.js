@@ -28,7 +28,7 @@ function pinta() {
   $('#calc').innerHTML = `<div class="fila"><span>Tu café</span><b>${S.region}. ${PRES[tipo]}</b></div><div class="fila"><span>Volumen</span><b>${S.kg} kg al mes</b></div><div class="fila"><span>Precio por kilo</span><b>${mx(pk)}</b></div><div class="fila"><span>Envío</span><b>${envioTxt(env)}<small>${env.d}</small>${env.nota ? `<small>${env.nota}</small>` : ''}<small>${env.local || env.pu === null ? LOTE.envio.zonas[S.zona] : 'A ' + estadoDe(S.cot.cp)}</small><a href="#envios">${env.local || env.pu !== null ? 'Cambiar entregas' : 'Cotizar mi envío'}</a></b></div>
     <div class="tot"><span>Total estimado al mes</span><b>${mx(total)}</b></div><p class="nota">${env.total === null ? 'No incluye el envío. ' : ''}IVA del café por separado.</p>`;
   const q = new URLSearchParams({ linea: S.linea, region: S.region, pres: S.pres, tostado: S.tos, kg: S.kg, frec: S.frec, zona: S.zona });
-  $$('[data-cotiza]').forEach(a => a.href = 'cotizar.html?' + q);
+  $$('[data-cotiza]').forEach(a => a.href = 'cotizar.html?' + q + (a.dataset.cotiza && '#' + a.dataset.cotiza));
   dispatchEvent(new Event('eleccion'));
 }
 /* envíos: las bolsas se llenan con los kilos de cada entrega; local, con cinco no se cobra; al resto del país lo cotiza Skydropx */
@@ -40,7 +40,7 @@ function pintaEnvio(e, marca) {
   let t, x;
   if (!e.local) {
     t = e.pu === null ? 'Cotiza tu envío' : `${mx(e.pu)} por entrega`;
-    x = e.pu === null ? `<p>${S.cot ? 'Cambiaste los kilos. Vuelve a cotizar para ver el precio nuevo.' : 'Escribe tu código postal y te damos el precio de cada entrega.'}</p>` : `<p>A ${estadoDe(S.cot.cp)}, CP ${S.cot.cp}${S.cot.paq ? ', por ' + S.cot.paq : ''}.${S.cot.dias ? ` Llega en ${S.cot.dias} ${S.cot.dias === 1 ? 'día' : 'días'}.` : ''} ${e.v > 1 ? `Son ${mx(e.total)} al mes. ` : ''}Ya está en tu cotización.</p>`;
+    x = e.pu === null ? `<p>${S.cot ? 'Cambiaste los kilos. Vuelve a cotizar para ver el precio nuevo.' : 'Escribe tu código postal y te damos el precio de cada entrega.'}</p>` : `<p>A ${estadoDe(S.cot.cp)}, CP ${S.cot.cp}${S.cot.paq ? ', por ' + S.cot.paq : ''}.${S.cot.dias ? ` Llega en ${S.cot.dias} ${S.cot.dias === 1 ? 'día' : 'días'}.` : ''} ${e.v > 1 ? `Son ${mx(e.total)} al mes. ` : ''}${e.cajas > 1 ? `Va en ${e.cajas} cajas de hasta ${LOTE.envio.porCaja} kg.` : 'Va en una caja.'}</p><a class="btn claro" data-cotiza="entrega">Poner mi dirección</a>`;
   } else {
     t = e.gratis ? 'Envío sin costo' : e.total === null ? 'Envío por confirmar' : `${mx(e.total)} de envío al mes`;
     x = e.gratis ? '<p>Ya está así en tu cotización.</p>' : e.junta ? `<p>${S.kg >= min ? `La primera va sin costo y cada entrega extra cuesta ${mx(e.pu)}. En una sola, no pagas envío.` : `Son ${mx(e.pu)} por entrega. En una sola, pagas ${mx(e.pu)} al mes.`}</p><button type="button" class="btn claro" data-frec="mes">Recibir todo en una entrega</button>` : `<p>Con ${min - S.kg} kg más al mes, en una sola entrega, no pagas envío.</p>`;

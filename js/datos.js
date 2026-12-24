@@ -22,7 +22,8 @@ const LOTE = {
 
   /* Envíos. Local: nosotros entregamos. Desde `gratisDesde` kilos de compra al mes, la primera entrega no tiene costo;
      cada entrega extra, o cualquiera con menos kilos, cuesta `local` pesos. Resto del país: lo cotiza Skydropx (ver _worker.js). */
-  envio: { gratisDesde: 5, local: 150, zonas: { cdmx: 'CDMX y área metropolitana', resto: 'Resto del país' } }
+  envio: { gratisDesde: 5, local: 150, porCaja: 18, // bolsas de 1 kg por caja master (sus medidas están en _worker.js)
+     zonas: { cdmx: 'CDMX y área metropolitana', resto: 'Resto del país' } }
 };
 
 const LINEAS = { negocio: { n: 'Café de Chiapas' } }; // un solo café por ahora
@@ -39,7 +40,7 @@ const FRECS = { mes: { n: 'Una vez al mes', v: 1 }, quincena: { n: 'Cada quincen
 const envioMes = (kg, frec, zona, cot) => {
   const L = LOTE.envio, v = Math.min(FRECS[frec].v, kg), porE = kg / v, caja = Math.ceil(porE), local = zona === 'cdmx', cobra = local && kg >= L.gratisDesde ? v - 1 : v, gratis = !cobra;
   const pu = gratis ? 0 : local ? L.local : cot && cot.kg === caja ? cot.precio : null;
-  return { v, porE, caja, local, gratis, pu, cobra, total: pu === null ? null : Math.round(pu * cobra * 100) / 100, junta: local && !gratis && v > 1, // junta: le conviene una sola entrega
+  return { v, porE, caja, cajas: Math.ceil(caja / L.porCaja), local, gratis, pu, cobra, total: pu === null ? null : Math.round(pu * cobra * 100) / 100, junta: local && !gratis && v > 1, // junta: le conviene una sola entrega
     d: `${v} ${v === 1 ? 'entrega' : 'entregas'} de ${porE.toLocaleString('es-MX', { maximumFractionDigits: 2 })} kg`,
     nota: !pu ? '' : cobra < v ? `1 sin costo y ${cobra} extra × ${mx(pu)}` : v > 1 ? `${v} × ${mx(pu)}` : '' };
 };
@@ -48,7 +49,7 @@ const envioTxt = e => e.gratis ? 'Sin costo' : e.total === null ? (e.local ? 'Po
 const ESTADOS = [[1, 16, 'Ciudad de México'], [20, 20, 'Aguascalientes'], [21, 22, 'Baja California'], [23, 23, 'Baja California Sur'], [24, 24, 'Campeche'], [25, 27, 'Coahuila'], [28, 28, 'Colima'], [29, 30, 'Chiapas'], [31, 33, 'Chihuahua'], [34, 35, 'Durango'], [36, 38, 'Guanajuato'], [39, 41, 'Guerrero'], [42, 43, 'Hidalgo'], [44, 49, 'Jalisco'], [50, 57, 'Estado de México'], [58, 61, 'Michoacán'], [62, 62, 'Morelos'], [63, 63, 'Nayarit'], [64, 67, 'Nuevo León'], [68, 71, 'Oaxaca'], [72, 75, 'Puebla'], [76, 76, 'Querétaro'], [77, 77, 'Quintana Roo'], [78, 79, 'San Luis Potosí'], [80, 82, 'Sinaloa'], [83, 85, 'Sonora'], [86, 86, 'Tabasco'], [87, 89, 'Tamaulipas'], [90, 90, 'Tlaxcala'], [91, 96, 'Veracruz'], [97, 97, 'Yucatán'], [98, 99, 'Zacatecas']];
 const estadoDe = cp => { const n = /^\d{5}$/.test(cp) ? +cp.slice(0, 2) : 0; return (ESTADOS.find(e => n >= e[0] && n <= e[1]) || [])[2] || ''; };
 async function cotizaEnvio(cp, kg) {
-  const r = await fetch(`api/envio?cp=${cp}&kg=${kg}`, { signal: AbortSignal.timeout(25000) }); if (!r.ok) throw new Error(r.status);
+  const r = await fetch(`api/envio?cp=${cp}&kg=${kg}&caja=${LOTE.envio.porCaja}`, { signal: AbortSignal.timeout(25000) }); if (!r.ok) throw new Error(r.status);
   const j = await r.json(); if (!(j.precio > 0)) throw new Error('sin precio');
   return { cp, kg, precio: +j.precio, dias: +j.dias || 0, paq: String(j.paqueteria || '').replace(/[^\wÁ-ú .-]/g, '').slice(0, 30) };
 }

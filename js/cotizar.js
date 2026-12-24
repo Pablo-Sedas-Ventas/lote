@@ -11,7 +11,9 @@ $('#frec').innerHTML = Object.entries(FRECS).map(([k, f]) => `<option value="${k
 $('#zona').innerHTML = Object.entries(LOTE.envio.zonas).map(([k, z]) => `<option value="${k}">${z}</option>`).join(''); $('#zona').value = ok(P.get('zona'), Object.keys(LOTE.envio.zonas), 'cdmx');
 ['#frec', '#zona'].forEach(s => $(s).addEventListener('change', () => pinta()));
 let cot = guardado && guardado.cot || null; if (cot && $('#zona').value === 'resto') $('#cp').value = cot.cp;
-$('#cp').addEventListener('input', () => pinta());
+// el código postal decide la zona, para no prometer entrega local a otro estado (el Estado de México puede ser cualquiera de las dos)
+$('#cp').addEventListener('input', () => { const c = $('#cp'), e = estadoDe(c.value = c.value.replace(/\D/g, '')); if (e && e !== 'Estado de México') $('#zona').value = e === 'Ciudad de México' ? 'cdmx' : 'resto'; pinta(); });
+const dirTxt = () => [val('calle'), `Col. ${val('colonia').replace(/^col(onia|\.)?\s+/i, '')}`, val('ciudad'), estadoDe(val('cp')) !== val('ciudad') && estadoDe(val('cp')), `CP ${val('cp')}`].filter(Boolean).join(', ');
 document.addEventListener('click', async e => {
   if (e.target.id !== 'cotEnv') return; const cp = $('#cp').value.trim(), kg = cuenta().env.caja, av = $('#aviso'); av.textContent = '';
   if (!estadoDe(cp)) { av.textContent = 'Escribe tu código postal en el paso 3 para cotizar el envío.'; $('#cp').focus(); return; }
@@ -67,7 +69,7 @@ function pinta() {
   $$('.kg-f [type=range]').forEach(r => r.style.setProperty('--p', (r.value - 1) / 149 * 100 + '%'));
   $('#hSello').innerHTML = sello(TIPOS[`${f.pres}-${f.tostado}`].n, f.region.toUpperCase());
   $('#hLineas').innerHTML = c.l.map(x => `<div class="l-item"><span>${x.n}<small>${x.d}</small><small>${x.kg} kg${x.pu ? ' × ' + mx(x.pu) : ''}</small></span><b>${x.pu ? mx(x.sub) : 'Por cotizar'}</b></div>`).join('') +
-    `<div class="l-item"><span>Envío<small>${zonaTxt()}</small><small>${c.env.d}</small>${c.env.nota ? `<small>${c.env.nota}</small>` : ''}${c.env.pu && cot && !c.env.local && cot.paq ? `<small>Por ${cot.paq}</small>` : ''}</span><b>${envioTxt(c.env)}</b></div>` +
+    `<div class="l-item"><span>Envío<small>${zonaTxt()}</small><small>${c.env.d}${!c.env.local && c.env.cajas > 1 ? `, en ${c.env.cajas} cajas` : ''}</small>${c.env.nota ? `<small>${c.env.nota}</small>` : ''}${c.env.pu && cot && !c.env.local && cot.paq ? `<small>Por ${cot.paq}</small>` : ''}</span><b>${envioTxt(c.env)}</b></div>` +
     (!c.env.local && c.env.pu === null ? '<button type="button" class="btn linea" id="cotEnv">Cotizar mi envío</button>' : '') +
     (c.env.junta ? `<p class="ahorro">En una sola entrega al mes${c.kg >= LOTE.envio.gratisDesde ? ' no pagas envío' : `, el envío baja a ${mx(c.env.pu)}`}.</p>` : '') +
     `<div class="h-tot"><span>${c.faltan && c.total ? 'Subtotal' : 'Total estimado'}<br>${c.kg} kg al mes</span>${c.total ? `<b>${mx(c.total)}</b>` : '<b class="txt">Te lo cotizamos<br>a la medida</b>'}</div>` +
@@ -84,15 +86,18 @@ function valida() {
   if (tel10().length !== 10) falla('tel', 'Escribe un teléfono de 10 dígitos en el paso 3.');
   if (!val('negocio')) falla('negocio', 'Escribe el nombre de tu negocio en el paso 3.');
   if (val('correo') && !/^\S+@\S+\.\S+$/.test(val('correo'))) falla('correo', 'Revisa el correo: le falta algo.');
-  if (!val('ciudad')) falla('ciudad', 'Escribe tu colonia y ciudad para la entrega.');
-  if (!/^\d{5}$/.test(val('cp'))) falla('cp', 'El código postal lleva 5 dígitos.');
+  if (!val('calle')) falla('calle', 'Escribe tu calle y número para la entrega.');
+  if (!estadoDe(val('cp'))) falla('cp', 'Revisa el código postal: lleva 5 dígitos.');
+  if (!val('colonia')) falla('colonia', 'Escribe tu colonia para la entrega.');
+  if (!val('ciudad')) falla('ciudad', 'Escribe tu ciudad o alcaldía.');
+  if (!val('refs')) falla('refs', 'Escribe una referencia para que la paquetería te encuentre.');
   $('#aviso').textContent = msg; if (foco) foco.focus(); return !msg;
 }
 $('#form').addEventListener('input', e => { if (e.target.classList.contains('mal')) { e.target.classList.remove('mal'); e.target.removeAttribute('aria-invalid'); $('#aviso').textContent = ''; } });
 const totalTxt = c => c.total ? `${mx(c.total)} MXN${c.faltan ? ' + líneas por cotizar' : ''}` : 'por cotizar';
 function mensaje() {
   const c = cuenta(); return [`Hola Pablo, armé esta cotización en la página de Lote (${folio}):`, '', ...c.l.map(x => `• ${x.n}, ${x.d}: ${x.kg} kg${x.pu ? ` × ${mx(x.pu)} = ${mx(x.sub)}` : ' (por cotizar)'}`), `• Envío a ${zonaTxt()}, ${c.env.d}${c.env.nota ? ` (${c.env.nota})` : ''}: ${envioTxt(c.env).toLowerCase()}`, `Total estimado al mes, IVA del café por separado: ${totalTxt(c)}`, '',
-    `Negocio: ${val('negocio')}${tipoN ? ` (${tipoN})` : ''}`, metodo && `Preparación: ${metodo}`, `Entrega: ${frecTxt()}`, `Contacto: ${val('nombre')}, ${tel10()}`, val('correo') && `Correo: ${val('correo')}`, `Zona: ${val('ciudad')}, CP ${val('cp')}`, $('#maquina').checked && `También quiero cotizar: ${eqTxt}.`, val('notas') && `Notas: ${val('notas')}`].filter(x => x !== false && x !== undefined && (x !== '' || true)).filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
+    `Negocio: ${val('negocio')}${tipoN ? ` (${tipoN})` : ''}`, !!metodo && `Preparación: ${metodo}`, `Entrega: ${frecTxt()}`, `Contacto: ${val('nombre')}, ${tel10()}`, !!val('correo') && `Correo: ${val('correo')}`, `Dirección: ${dirTxt()}`, `Referencias: ${val('refs')}`, $('#maquina').checked && `También quiero cotizar: ${eqTxt}.`, !!val('notas') && `Notas: ${val('notas')}`].filter(x => x !== false && x !== undefined && (x !== '' || true)).filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
 }
 $('#form').addEventListener('submit', e => { e.preventDefault(); if (valida()) window.open(wa(mensaje()), '_blank', 'noopener'); });
 
@@ -113,7 +118,7 @@ async function hazPDF() {
   t('Cotización', R, 32, { b: 1, z: 24, a: 'right' }); t(folio, R, 39, { f: 'courier', b: 1, z: 11, a: 'right' }); t(`Fecha: ${fecha(hoy)}`, R, 44.5, { z: 9.5, a: 'right' }); t(`Vigencia: ${fecha(vence)}`, R, 49, { z: 9.5, a: 'right' });
   // datos
   let y = 64; const x2 = 112; et('Cliente', m, y); et('Operación', x2, y); let a = y + 6, b = y + 6;
-  a += t(val('negocio'), m, a, { b: 1, z: 12, w: 84 }) + 1; for (const v of [val('nombre'), `Tel. ${tel10()}`, val('correo'), `${val('ciudad')}, CP ${val('cp')}`]) if (v) a += t(v, m, a, { w: 84 }) + .8;
+  a += t(val('negocio'), m, a, { b: 1, z: 12, w: 84 }) + 1; for (const v of [val('nombre'), `Tel. ${tel10()}`, val('correo'), dirTxt(), `Referencias: ${val('refs')}`]) if (v) a += t(v, m, a, { w: 84 }) + .8;
   for (const v of [tipoN && `Negocio: ${tipoN}`, metodo && `Preparación: ${metodo}`, `Volumen: ${c.kg} kg al mes`, `Entrega: ${frecTxt()}`, $('#maquina').checked && `También solicita: ${eqTxt}`]) if (v) b += t(v, x2, b, { w: R - x2 }) + .8;
   // tabla
   y = Math.max(a, b) + 7; d.setFillColor(...V).rect(m, y, R - m, 9, 'F'); const cx = [m + 3, 132, 162, R - 3], th = { b: 1, z: 9.5, c: C };
@@ -133,3 +138,5 @@ $('#pdf').onclick = async () => {
   b.disabled = true; try { (await hazPDF()).save(`Cotizacion-${folio}.pdf`); b.textContent = 'PDF descargado'; setTimeout(() => b.textContent = 'Descargar cotización en PDF', 2500); } catch (e) { console.error(e); av.textContent = 'No se pudo crear el PDF. Envíala por WhatsApp y te la mandamos.'; } b.disabled = false;
 };
 dibuja();
+// viene de cotizar su envío: directo a la dirección, cuando ya cargó todo
+if (location.hash === '#entrega') { const va = () => setTimeout(() => $('#entrega').scrollIntoView({ behavior: 'instant' }), 60); document.readyState === 'complete' ? va() : addEventListener('load', va); }
